@@ -4,13 +4,18 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+// The same ten real products as the shopper page's "Try a real product" menu.
 const STORES = [
-  ['Accents@Home · 2-seater sofa', 'https://accentsathome.ca/products/velmora-upholstered-2-seater-sofa'],
-  ['Megsu · 6-drawer dresser', 'https://www.megsu.ca/products/acacia-elara-dresser-6-drawers'],
-  ['MotionGrey · standing desk', 'https://motiongrey.com/products/motion-ergo2-series-single-motor-standing-desk-with-tabletop'],
-  ['Bouclair · blackout curtain', 'https://www.bouclair.com/products/bryce-blackout-curtain-9406367m'],
-  ['CHANGE · knit sweater', 'https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740'],
-  ['Meyer Canada · cookware set', 'https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set'],
+  ["Accents@Home · 2-seater sofa", "https://accentsathome.ca/products/velmora-upholstered-2-seater-sofa"],
+  ["Megsu · 6-drawer dresser", "https://www.megsu.ca/products/acacia-elara-dresser-6-drawers"],
+  ["MotionGrey · standing desk", "https://motiongrey.com/products/motion-ergo2-series-single-motor-standing-desk-with-tabletop"],
+  ["Cloud Comfort · mattress in a box", "https://cloudcomfort.ca/products/memory-foam-gel-mattress-bed-in-a-box-certipur-us-certified"],
+  ["Bouclair · floor lamp", "https://www.bouclair.com/products/gold-floor-lamp-pleated-shade-9408986m"],
+  ["Bouclair · blackout curtain", "https://www.bouclair.com/products/bryce-blackout-curtain-9406367m"],
+  ["The Rug Market · washable rug", "https://therugmarket.ca/products/velvet-crescent-washable-rug"],
+  ["Meyer Canada · cookware set", "https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set"],
+  ["Eight Ounce Coffee · electric kettle", "https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v"],
+  ["CHANGE · knit sweater", "https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740"],
 ];
 
 // A neutral shopper: a walk-up, everyday habits, and the questions shoppers commonly add.
