@@ -60,3 +60,21 @@ I walked through as three people. I fixed every item below unless it is marked *
 - The rules read English policy text. One French listing came through with its dimensions parsed correctly, but its policies were not checked.
 - The stairs fee depends on recognising the policy section it sits under. That works for Accents@Home, but a policy without headings would lose that scope.
 - No review data. Shopify Catalog returns star ratings for some products, not review text, so Forewise doesn't invent “other buyers say”.
+
+## 3. Ten-product pass with a buyer checklist (Nov 14)
+`node scripts/qa-demo.mjs` runs every product in the **Try** menu live: Catalog, policies and checkout. It uses a third-floor walk-up and four must-haves: *Made in USA*, *Free returns*, *Comes with a warranty*, *Under 60 lbs*. Each line was read by hand. Output: [`qa-runs/qa-demo.txt`](qa-runs/qa-demo.txt).
+
+Wrong or useless answers found, all fixed, each now a test (29 total):
+
+| What the buyer saw | Why it was wrong | Fix |
+|---|---|---|
+| *Made in USA: mentioned* → “Made in cotton blend” | Only the word “made” survived the filter | Origin is a country check (“No, made in Portugal”). Free text needs every meaningful word, as whole words |
+| *Free returns: yes* (lamp, curtain) | “hassle-free return process” contains “free return”; the same store charges a $9.99 return fee | Word boundary, and return fees or deductions count as *no* (“No, $9.99 return fee”) |
+| *Warranty: no, restocking fee* (kettle) | “if not covered by warranty” read as “no warranty”; the reason was from another item | Strict *no warranty* patterns; reasons only for returns |
+| *30-day returns* quoting a restocking sentence (kettle) | The real window is “within 12 months” for unopened items | Restocking sentences can't be the window; months understood |
+| A 10% fee on a $239 kettle | The fee is for items “priced $800 CAD or more” | Thresholds in any phrasing |
+| No final-sale warning on the standing desk | “we cannot accept returns on sale items” + an automatic MGBF discount | Sale exclusions in any word order. It now leads with the warning |
+| *Arrives within 2 weeks: yes* (sofa) | “Scheduled 5 to 10 days in advance” is booking notice | Notice and scheduling sentences ignored |
+| Assembly question on a mattress | Nothing to assemble | Skipped for mattresses |
+
+Still honest gaps, by design: most stores don't state origin, weight or care. Those stay *not stated*, with **Ask** one tap away.

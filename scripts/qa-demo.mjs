@@ -1,0 +1,37 @@
+// End-to-end QA over every product in the "Try a real product" menu:
+// live Catalog, policies and checkout, plus a typical buyer checklist.
+// Prints what the buyer would see, in order, so a human can judge each line.
+// Usage: node scripts/qa-demo.mjs > docs/qa-runs/qa-demo.txt
+import { check } from '../lib/forewise.mjs';
+
+export const DEMO = [
+  ['Sofa', 'https://accentsathome.ca/products/velmora-upholstered-2-seater-sofa'],
+  ['Dresser', 'https://www.megsu.ca/products/acacia-elara-dresser-6-drawers'],
+  ['Standing desk', 'https://motiongrey.com/products/motion-ergo2-series-single-motor-standing-desk-with-tabletop'],
+  ['Mattress', 'https://cloudcomfort.ca/products/memory-foam-gel-mattress-bed-in-a-box-certipur-us-certified'],
+  ['Floor lamp', 'https://www.bouclair.com/products/gold-floor-lamp-pleated-shade-9408986m'],
+  ['Blackout curtain', 'https://www.bouclair.com/products/bryce-blackout-curtain-9406367m'],
+  ['Washable rug', 'https://therugmarket.ca/products/velvet-crescent-washable-rug'],
+  ['Sweater', 'https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740'],
+  ['Cookware set', 'https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set'],
+  ['Kettle', 'https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v'],
+];
+
+const home = {
+  city: 'Vancouver', region: 'BC', floor: 3, elevator: false, assemble: 'no',
+  wash: 'cold', dry: 'tumble_low', stove: 'induction', dishwasher: 'yes',
+  custom: ['Made in USA', 'Free returns', 'Comes with a warranty', 'Under 60 lbs'],
+};
+
+for (const [name, url] of DEMO) {
+  try {
+    const r = await check(url, home);
+    console.log(`\n=== ${name}: ${r.product.title} · ${r.product.seller.name} · ${r.category}`);
+    for (const f of r.findings) {
+      console.log(`  [${f.lead ? 'LEAD ' : ''}${f.status}] ${f.mine ? 'Yours · ' : ''}${f.topic}: ${f.title}`);
+      if (f.evidence[0]) console.log(`        “${f.evidence[0].quote.slice(0, 150)}”`);
+    }
+  } catch (e) {
+    console.log(`\n=== ${name}: ERROR ${e.message}`);
+  }
+}

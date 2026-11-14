@@ -116,3 +116,62 @@ test('checklist: free text is shown, never judged', () => {
 test('checklist: a restocking fee means returns are not free', () => {
   assert.equal(mine(['Free returns'], { refund: 'A 25% restocking fee applies to all approved returns.' })[0].status, 'watch');
 });
+
+test('checklist: "Made in USA" never matches "Made in cotton"', () => {
+  const [f] = mine(['Made in USA'], { desc: 'Made in cotton blend.' });
+  assert.equal(f.status, 'unknown');
+  assert.match(f.title, /not stated/);
+});
+
+test('checklist: origin is a country check', () => {
+  assert.match(mine(['Made in USA'], { desc: 'Made in Portugal from 100% cotton.' })[0].title, /no, made in Portugal/);
+  assert.equal(mine(['Made in Canada'], { desc: 'Proudly Canadian-made in Ontario.' })[0].status, 'ok');
+});
+
+test('checklist: limits compare the stated number', () => {
+  assert.equal(mine(['Under 30 lbs'], { desc: 'Weight: 25 lbs' })[0].status, 'ok');
+  assert.equal(mine(['Under 70 inches wide'], { desc: 'Dimensions: 72" W x 34" D x 30" H' })[0].status, 'watch');
+});
+
+test('checklist: free text needs whole words, not fragments', () => {
+  assert.equal(mine(['Wood'], { desc: 'Wooden legs.' })[0].status, 'unknown');
+  assert.match(mine(['Wood'], { desc: 'Wooden legs.' })[0].title, /not stated/);
+});
+
+test('returns: "we cannot accept returns on sale items" is caught with an auto discount', () => {
+  const f = checkFurniture({
+    product: { title: 'Desk', descriptionText: '' },
+    variant: { url: 'https://x', price: { amount: 22665, currency: 'CAD' } },
+    policies: { shipping_policy: { url: 's', sentences: [] }, refund_policy: { url: 'r', sentences: sentences('Unfortunately, we cannot accept returns on sale items or gift cards.') } },
+    checkout: { totals: [{ type: 'total', amount: 19209 }], discounts: [{ title: 'MGBF', amount: 5666, automatic: true }], goods: 16999, total: 19209 },
+    home,
+  }).find((x) => x.id === 'discount');
+  assert.equal(f.status, 'watch');
+});
+
+test('returns: a fee for items "priced $800 or more" does not apply at $239', () => {
+  assert.equal(run({ price: 23900, refund: 'If you are returning a high-value item priced $800 CAD or more, a restocking fee of 10% may apply.' }).if_wrong.cost, 0);
+});
+
+test('returns: "You have a full 30 days" is a return window', () => {
+  assert.match(run({ refund: 'Easy returns: You have a full 30 days from the date of purchase to bring back any items you do not wish to keep.' }).if_wrong.title, /30-day/);
+});
+
+test('checklist: "hassle-free return process" is not free returns', () => {
+  assert.equal(mine(['Free returns'], { refund: "Here's how our hassle-free return process works:" })[0].status, 'unknown');
+});
+
+test('checklist: "if not covered by warranty" is not "no warranty"', () => {
+  assert.notEqual(mine(['Comes with a warranty'], { refund: 'Yard sale items may also incur a restocking fee if not covered by warranty.' })[0].status, 'watch');
+});
+
+test('returns: a restocking sentence is not the window; months are understood', () => {
+  const f = run({ refund: 'Unopened and unused items can be returned within 12 months from the original order date. A restocking fee of 10% may apply even within 30 days of purchase.' }).if_wrong;
+  assert.match(f.title, /12-month|may cost/);
+});
+
+test('checklist: a prepaid label with a $9.99 return fee is not free returns', () => {
+  const [f] = mine(['Free returns'], { refund: "We'll provide a prepaid return label, and a flat return fee of $9.99 will be deducted from the refunded amount to cover shipping costs." });
+  assert.equal(f.status, 'watch');
+  assert.match(f.title, /\$9\.99 return fee/);
+});

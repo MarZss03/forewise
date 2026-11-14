@@ -428,3 +428,6 @@ body.working .mark .sun { animation: sun-bob 1.6s ease-in-out infinite; }
 @media (max-width: 420px) { .row .rt { grid-template-columns: 1fr; gap: 0; } }
 .credit { max-width: none; }
 @media (min-width: 901px) { .credit span { white-space: nowrap; } }
+/* ten products: the menu scrolls inside itself rather than running off the page */
+.trymenu { max-height: min(420px, 60vh); overflow-y: auto; overscroll-behavior: contain; }
+.trymenu.open li:nth-child(n + 6) { transition-delay: 120ms; }
