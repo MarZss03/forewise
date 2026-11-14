@@ -31,7 +31,7 @@ Node 20 or newer. No dependencies to install.
 npm start
 ```
 
-Then open http://localhost:5180 and pick a product from **Try a real product**: a sofa, a dresser, a washable rug, a cookware set and a sweater, all live from five different Shopify stores. Deep link: `/?url=<product link>`.
+Then open http://localhost:5180 and pick a product from **Try a real product**: a sofa, a dresser, a washable rug, a cookware set and a sweater, all live from five different Shopify stores. Deep link: `/?url=<product link>`. Merchants have their own page at `/merchant.html`: what a listing leaves unanswered, and where the store's own terms conflict.
 
 ```bash
 npm test

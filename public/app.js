@@ -380,7 +380,6 @@ function render({ enter = false } = {}) {
   const co = r.checkout;
   const stairs = r.findings.find((f) => f.id === 'getting_in')?.cost || 0;
   const total = co ? money(co.total, co.currency) : money(p.variant.price.amount, p.variant.price.currency);
-  const gaps = r.findings.filter((f) => f.status === 'unknown');
 
   $('#result').innerHTML = `
     <div class="item">${itemRow(p)}</div>
@@ -400,9 +399,7 @@ function render({ enter = false } = {}) {
     <details class="how">
       <summary>How this was checked</summary>
       <ol>${r.trace.map((t) => `<li><code>${esc(t.label)}</code> ${esc(t.detail)} · ${t.ms} ms</li>`).join('')}</ol>
-      
-    </details>
-    ${gaps.length ? `<aside class="clarify"><p class="ct">What ${esc(p.seller.name)} could clarify</p><p>${gaps.map((g) => esc(g.mine ? g.label : g.topic)).join(' · ')}</p><p class="cs">Stating these would answer buyers before they have to ask.</p></aside>` : ''}`;
+    </details>`;
   const result = $('#result');
   if (enter) {
     // The authored moment: the one finding surfaces, then the rest settles in.
