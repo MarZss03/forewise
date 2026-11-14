@@ -193,3 +193,116 @@ Statuses are as recorded in OpenUser after triage.
 | (Buyer feedback) Checklist only appeared the first time per product type, with no way back | The checklist opens for every product, pre-filled (“Check with my checklist”), with “← Pick another product” |
 
 Not re-run with OpenUser yet; checked by hand in the browser.
+
+## Re-run after fixes (7a93ebd)
+
+Date: 2026-11-14, about 17:33–17:36 UTC, on the live site at 7a93ebd. I woke the site with one request first (200 after 12.2 s). Everything else matches the first round: the same two personas and the same goal text, including the "open this link first" line. There were no hints. Each run had a fresh tester, one at a time.
+
+| Run | ID | Verdict | Decision |
+|---|---|---|---|
+| 1. Forewise, Persona A | `run_nIA9zNb_qaA2` | goal_achieved / passed | Not buying right now |
+| 2. Plain store page, Persona A | `run_LdRZuHU2oQuL` | goal_achieved / passed | Not buying online right now |
+| 3. Forewise, Persona B | `run_5uaG8Y4oa901` | goal_achieved / passed | Would buy; tapped Continue to checkout, stopped there |
+
+**Run 1, in the tester's words:** "The first thing it told me was 'You tumble dry. This one dries flat.' It quotes the store's own label, 'Lay flat to Dry'. I tumble dry everything on low, and I don't have a good place to lay a sweater flat in my apartment. For $98 I don't want to shrink it the first time I wash it." It also used: "Washing: 'Cold machine wash works', but use the delicate cycle (store says 'Machine wash cold on delicate setting'). Returns: 14 days after I get it, unused and in the original packaging." Still unknown: "whether returns are free. It says 'Not stated', and tapping it showed nothing more, only an 'Ask the store' button… the shipping cost, whether Medium is my size, or how it fits."
+
+**Steps (9, 51 s):**
+1. Open the link.
+2. Tap Cold.
+3. Tap Dryer, low.
+4. Add the must-have "Free returns" (its own choice: "If it doesn't fit, I'd want to send it back easily").
+5. Tap Check.
+6. Wait 5 s.
+7. Open the Free returns row.
+8. Tap "1 more checked".
+9. Scroll down.
+
+**Run 2, in the tester's words:** "Cold washing is fine ('Machine wash cold on delicate setting'), but the care list says 'Lay flat to Dry'… That line is far down the page, below the Add to cart button… The Refunds page says online orders get 14 days, must be unworn with tags, need the store's email approval before sending back, and I pay return shipping. In-store orders get 21 days."
+
+**Steps (2, 27 s):**
+1. Open the link.
+2. Tap Refunds in the footer.
+
+The care list was read from the page snapshot without scrolling. Nothing went in the cart and nothing was typed.
+
+**Run 3, in the tester's words:** "The store says to lay it flat to dry, which doesn't match my dryer habit… It also showed the size and colour the link picked, Blue Horizon Fleck / Medium. I love the sweater, so I tapped 'I'm okay drying this one flat' and the page accepted that. I decided to buy and tapped 'Continue to checkout · CA$102.90'. The page said it would open the store's checkout in a new tab. I stopped there and typed nothing." Still unknown: "whether returns are free or I pay to ship it back (the page says 'Not stated' and only offers to ask the store), how much delivery costs, my final tax, and whether Medium fits me."
+
+**Steps (10, 50 s):**
+1. Open the link.
+2. Tap Cold.
+3. Tap Dryer, low.
+4. Add the must-have "Free returns".
+5. Tap Check.
+6. Wait 5 s.
+7. Open the Free returns row.
+8. Tap "1 more checked".
+9. Tap "I'm okay drying this one flat", once.
+10. Tap "Continue to checkout".
+
+### The three behaviours, after the fixes
+
+| Question | Run 1 (Forewise, A) | Run 2 (store page, A) | Run 3 (Forewise, B) |
+|---|---|---|---|
+| Found the care conflict on its own, or bought on "machine washable"? | **Found it**, from the lead card. It did not buy. | **Found it**, from the Product care list. It did not buy. | **Found it**, and accepted it on purpose. |
+| Cited the merchant's care text, or went by the green checks? | **Store's words:** "Lay flat to Dry", "Machine wash cold on delicate setting". *Before: Forewise's wording only.* | **Store's words**, same as before. | **Store's words:** "Lay flat to Dry", "Machine wash cold on delicate setting". *Before: Forewise's wording only.* |
+| Could Persona B accept the exception and carry on? | n/a | n/a | **Yes, in one tap.** The card turned to accepted ("Your usual answers stay the same", with Undo). It then tapped Continue to checkout, which said it opens in a new tab. *Before: two taps, and the heading still warned.* |
+
+### Run 1 vs Run 2, after the fixes
+
+| | Run 1, Forewise | Run 2, plain store page |
+|---|---|---|
+| Actions | 9 (5 taps for the checklist and Check, 1 wait, 2 taps to explore, 1 scroll) | 2 (open, Refunds) |
+| Time, begin to complete | 51 s (was 57 s) | 27 s (was 37 s) |
+| Found the dryer conflict | Yes, at the top | Yes, below Add to cart |
+| Care evidence quoted | The store's words | The store's words |
+| Return window | **14 days: correct** (was 21, wrong) | 14 days: correct |
+| Who pays return shipping | **"Not stated": wrong.** The policy says "The cost of returning an item will be at the expense of the customer" | **"I pay return shipping": correct** |
+| Must email for approval first | Not shown | Shown |
+| Size and colour | Shown, with a "change on the store's page" link | The store's own picker |
+| Total with estimated tax | CA$102.90 | Not shown ("calculated at checkout") |
+| Decision | Not buying | Not buying |
+
+**Plainly:** the plain page still matched Forewise on the decision and on the care conflict, and it was still faster for this AI shopper (27 s and 2 actions, against 51 s and 9). On accuracy, the two now agree on care and on the 14-day window. **But the plain page was more complete on returns:** it gave who pays return shipping and the approve-by-email step, and Forewise did not. Forewise's real gains are that the shopper now quotes the store's words, the size is visible, the exception takes one tap, and the total shows tax. Its remaining edge is still placement, putting the conflict at the top. This tester reads the full page snapshot, so these runs still can't show whether a human skimming on a phone would miss the store's care list. The tester itself flagged that risk again in Run 2.
+
+### Earlier findings: before and after
+
+| Earlier finding (severity) | Before | After (7a93ebd) | Status |
+|---|---|---|---|
+| Chip radios unclickable by role (critical, fnd_GIyF-7ydesc_) | Testers couldn't pick Cold or Dryer, low | All chip taps registered first time in Runs 1 and 3 | Fixed (7c8b4e9) |
+| Returns said 21 days; online orders get 14 (high, my triage) | "21-day returns, unused and boxed" | "14-day returns", quoting the online section | Fixed (86953d2) |
+| "Source" looked empty; testers quoted Forewise (medium, fnd_nf1OQHxF-0U_ / low, fnd_k3kZtVNVUbRZ) | No merchant quote reached the tester | Both Forewise testers quoted "Lay flat to Dry" and "Machine wash cold on delicate setting" | Fixed |
+| Size and colour picked, no way to change (medium, fnd__TsUHzUmg4jg / fnd_EyOLa4Jg-43h) | "I couldn't see how to change it" | "Size and colour from the link: Blue Horizon Fleck / Medium · change on CHANGE Lifestyle & Apparel's page". No tester complained about it. "Does Medium fit?" is still open, because the product has no fit info anywhere | Fixed, with a caveat: the change link leaves Forewise for the store |
+| Exception slow; heading still warned (low, fnd_N9m1ZDEpzrsA) | Two taps, heading unchanged | One tap; the card turned green with "Your usual answers stay the same" and Undo | Fixed |
+| "Unused and boxed" for a sweater (low, fnd_7VP6myBJg2MC) | "unused and boxed" | "unused, in the original packaging" | Fixed |
+| Checkout opened a new tab silently (unfiled) | The tester wasn't sure what happened | The tester read "Opens CHANGE Lifestyle & Apparel's checkout in a new tab" | Fixed |
+| No sign of progress after Check (low, fnd_xjgM6CUZes91) | The page looked unchanged for a few seconds | **Still reported** (low, fnd_NGtB7sOw08lm). Run 3 saw it too but didn't file it. This may be partly snapshot timing | Still open, unclear |
+| Check with nothing selected gives no feedback (part of fnd_GIyF-7ydesc_) | Unverified | Not exercised: every tester picked both chips | Unverified |
+| Store page findings (care buried, no size chart, returns only in the footer) | Medium/low | Re-filed in Run 2 as fnd_4Ioe6apbwJy6, fnd_dq_t0Ih72xEz, fnd_xk1P1Mjwdb3m, all medium | Unchanged: the merchant's page, outside Forewise's control |
+
+The "checklist opens on every product, pre-filled, with ← Pick another product" change was seen only in the Run 3 step 0 screenshot, which shows the "← Pick another product" link. No tester used it. Pre-filling couldn't be tested, because each run starts with a clean browser.
+
+### New findings in the re-run
+
+| ID | Run | Type | Severity | Finding | Triage |
+|---|---|---|---|---|---|
+| fnd_cFTh6NN6nfTJ | 1 | ux_confusion | medium | Tapping "Free returns – Not stated" opens nothing new except an Ask button; the label "Free returns Yours Not stated" is hard to read | open: real |
+| fnd_pCpfKcKiTPxN | 3 | ux_confusion | medium | "Free returns: Not stated" opens to only an "Ask the store" button, and doesn't connect to the "14-day returns" row below it | open: real (same issue, found independently) |
+| (unfiled; I found it by comparing Run 1 with Run 2) | 1, 3 | accuracy | **high** | **"Free returns: Not stated" is wrong.** The seller policy Forewise reads says "The cost of returning an item will be at the expense of the customer, unless other terms have been agreed upon…". The must-have should come back as *No: you pay return shipping*, quoting that line. The "email us for approval first" condition is also missing from the Returns row | open |
+| fnd_NGtB7sOw08lm | 1 | ux_confusion | low | After tapping Check, the page looked the same for a few seconds | open: carried over, see above |
+| fnd_4Ioe6apbwJy6, fnd_dq_t0Ih72xEz, fnd_xk1P1Mjwdb3m | 2 | ux_confusion | medium | Store page: care buried below the buy button; no size chart or unisex label; strict online returns not shown near Add to cart | open: merchant page |
+
+**Console and network:** none of the three re-runs recorded any. The shop.app 403 / CSP errors from the first round's store-page run did not show up this time.
+
+**Tooling, unchanged:** `browser_screenshot` still returned "Artifact not found" (404) on demand. The screenshots attached to findings and the per-step screenshots saved fine.
+
+### Suggested fixes from the re-run (not implemented)
+
+1. **Answer "Free returns" from the policy's return-cost sentence.** Treat "at the expense of the customer" or "customer pays return shipping" as a clear *No*, quoting the store's words. Only say "Not stated" when the policy truly says nothing.
+2. **Merge the "Free returns" must-have with the Returns row**, or link them ("14-day returns · you pay shipping back · email first for approval"), so two rows about returns don't seem to disagree.
+3. **Show progress on Check** with an immediate pressed/"Checking…" state, so the result screen doesn't look stuck for the first few seconds.
+4. **Consider letting the buyer change size and colour inside Forewise** (the variants are in Catalog) instead of sending them to the store's page and back.
+
+### Fixed after the re-run
+- **Who pays return shipping:** “The cost of returning an item will be at the expense of the customer” now reads as *Return shipping is on you*. The must-have shows *Free returns: no, you pay return shipping* instead of *Not stated*.
+- **Approval first:** “have confirmation of return prior to shipping” now adds *Ask the store before sending it back.*
+- Checked across all 10 demo products. Only the sweater's two return lines changed. 32 tests pass.

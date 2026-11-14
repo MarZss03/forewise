@@ -103,12 +103,13 @@
         “Machine wash cold on delicate setting”
   [LEAD watch] Drying: You tumble dry. This one dries flat.
         “Lay flat to Dry”
-  [ok] Returns: 14-day returns
+  [watch] Returns: 14-day returns
         “We have a 14-day return policy, which means you have 14 days after receiving your item to request a return.”
   [ok] Price: CA$110.74 at checkout, estimated tax included
         “Subtotal: CA$98.00 · Tax: CA$12.74 · Total: CA$110.74”
   [unknown] Yours · Your checklist: Made in USA: not stated
-  [unknown] Yours · Your checklist: Free returns: not stated
+  [watch] Yours · Your checklist: Free returns: no, you pay return shipping
+        “NOTE - The cost of returning an item will be at the expense of the customer, unless other terms have been agreed upon prior to return shipment taking ”
   [unknown] Yours · Your checklist: Comes with a warranty: not stated
   [unknown] Yours · Your checklist: Under 60 lbs: not stated
 

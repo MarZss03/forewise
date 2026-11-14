@@ -184,3 +184,11 @@ test('returns: in-store terms do not apply to an online buyer', () => {
   const f = run({ refund: 'Return/refund policy for in-store (in-person) orders\nWe have a 21-day return policy.\nReturn/refund policy for online orders\nWe have a 14-day return policy, which means you have 14 days after receiving your item to request a return.' }).if_wrong;
   assert.match(f.title, /14-day/);
 });
+
+test('returns: "at the expense of the customer" means you pay return shipping, and approval-first is said', () => {
+  const policy = 'We have a 14-day return policy, which means you have 14 days after receiving your item to request a return.\n1 - Contact us at sales@shop.test , and have confirmation of return prior to shipping.\nNOTE - The cost of returning an item will be at the expense of the customer, unless other terms have been agreed upon prior to return shipment taking place.';
+  const f = run({ refund: policy }).if_wrong;
+  assert.match(f.detail, /Return shipping is on you/);
+  assert.match(f.detail, /Ask the store before sending it back/);
+  assert.match(mine(['Free returns'], { refund: policy })[0].title, /no, you pay return shipping/);
+});
