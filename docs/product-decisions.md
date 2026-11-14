@@ -61,7 +61,9 @@ Two things only showed up on real data. Meyer's “refund policy” is a warrant
 - **Product page app block** (theme app extension). The merchant installs it and a “Check it for your home” button sits next to Add to cart. The same engine runs on that store's own data.
 - **AI shopping agents.** Expose the check as a tool next to UCP Ask, so an assistant that recommends a product can also say what the buyer is signing up for.
 - **Shop app share target.** Handles the “I saw it on Instagram” entry directly.
-- **Shopify admin.** Every “not stated” becomes a listing fix for the merchant.
+- **Shopify admin, through Sidekick (next step, not built).** Sidekick is the merchant’s assistant in the Shopify admin. Apps can extend it so it can query their data, but it never talks to shoppers. So the buyer side stays as it is: the merchant’s own text first, then UCP Ask when the store supports it.
+  With the right authorization, Forewise would collect the questions buyers keep checking that a listing leaves “not stated”, and the merchant could ask Sidekick: *“What are shoppers trying to confirm that my product pages don’t answer?”*
+  For example, several buyers check whether a sweater can go in the dryer, and the page only says “machine wash cold”. The merchant checks the care label, adds drying instructions, and the next buyer’s checklist answers it with evidence. (Idea: Sanshi Zhang.)
 
 ## 8. Name
 **Forewise**: being wise beforehand, the opposite of hindsight. Line: *Hindsight, before you buy.* Before choosing it, I ran a quick web search for apps with this name and found none. There has been no trademark or domain check.

@@ -2,3 +2,5 @@ node_modules/
 .DS_Store
 *.log
 .claude/
+.mcp.json
+openuser.config.json
