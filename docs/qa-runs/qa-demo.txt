@@ -1,11 +1,11 @@
 
 === Sofa: Velmora Upholstered 2-Seater Sofa · Accents@Home · furniture
   [watch] Delivery: 2 flights of stairs adds CA$100.00
-        “The standard delivery charge covers drop-off to your room of choice only.”
+        “An additional $50 charge per flight of stairs (between two levels) must be disclosed when booking your delivery to avoid inconvenience.”
   [unknown] Dimensions: Fit is on you, but the listing gives no full size
         “Customers must take all necessary measurements to ensure that products will fit through door frames, hallways, elevators, and stairs.”
   [watch] Returns: Sending it back costs at least CA$232.96
-        “Accents@Home will happily accept a return or exchange due to a change of mind, provided that a request is received within 7 days of pickup or delivery”
+        “Accents@Home will refund only the value of the goods returned, minus the applicable restocking fee of 20%, and will not refund any shipping or assembl”
   [unknown] Assembly: Not stated whether it needs assembly
         “Customers may add assembly services at an additional cost.”
   [LEAD watch] Price: The Black Friday20 discount may make this final sale
@@ -21,7 +21,7 @@
   [unknown] Delivery: Not stated whether they carry it up 2 flights
   [unknown] Dimensions: The listing gives no size
   [watch] Returns: Sending it back costs at least CA$222.50
-        “Eligible products may be returned within 30 days of delivery , subject to the conditions outlined in this policy.”
+        “Restocking Fee: A 25% restocking fee applies to approved standard change-of-mind returns.”
   [watch] Assembly: You’d need to assemble it
         “Easy Assembly: Designed for easy assembly in approximately 45 minutes, with the necessary hardware included.”
   [ok] Price: CA$1,005.69 at checkout, estimated tax included

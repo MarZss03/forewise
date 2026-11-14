@@ -451,3 +451,14 @@ body.working .mark .sun { animation: sun-bob 1.6s ease-in-out infinite; }
 
 /* checkout opens in a new tab */
 .btn .ext { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-left: 4px; vertical-align: 0; }
+
+/* optional must-haves */
+.addmine { justify-self: start; }
+.addmine .opt { color: var(--faint); font-weight: 400; margin-left: 2px; }
+.skipmine { margin-left: auto; font-size: 12.5px; }
+
+/* merchant side: what the listing leaves out */
+.clarify { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); font-size: 13px; color: var(--body); }
+.clarify p { margin: 0; }
+.clarify .ct { font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.clarify .cs { color: var(--faint); font-size: 12px; margin-top: 4px; }

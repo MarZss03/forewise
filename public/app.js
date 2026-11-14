@@ -47,7 +47,7 @@ function homeQuery() {
     if (v == null || k === 'custom' || k === 'seenChecklist') continue;
     q.set(k, v === true ? '1' : v === false ? '0' : v);
   }
-  for (const c of state.home.custom || []) q.append('c', c);
+  if (!state.skipMine) for (const c of state.home.custom || []) q.append('c', c);
   return q.toString();
 }
 
@@ -87,7 +87,7 @@ async function start(url, from) {
   const err = $('#linkError');
   err.hidden = true;
   if (!/^https?:\/\//.test(url)) { err.textContent = 'Paste the product page link, starting with https://'; err.hidden = false; return; }
-  Object.assign(state, { url, from, accepted: new Set(), open: new Set(), showAll: false, answers: {} });
+  Object.assign(state, { url, from, accepted: new Set(), open: new Set(), showAll: false, answers: {}, skipMine: false, mineOpen: false });
   const btn = $('#linkForm button');
   btn.disabled = true;
   try {
@@ -143,9 +143,13 @@ const MAX_MINE = 6;
 function mineHtml(category) {
   const mine = state.home.custom || [];
   const ideas = (SUGGEST[category] || SUGGEST.general).filter((s) => !mine.some((m) => m.toLowerCase() === s.toLowerCase()));
+  // Optional by design: closed until asked for, unless the buyer already has must-haves.
+  if (!mine.length && !state.mineOpen) {
+    return `<button type="button" class="pill idea addmine" id="mineOpen"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5v7M2.5 6h7"/></svg>Add must-haves <span class="opt">optional</span></button>`;
+  }
   return `
     <fieldset class="q mine">
-      <legend>Your must-haves <span class="count">${mine.length}/${MAX_MINE}</span></legend>
+      <legend>Your must-haves <span class="count">${mine.length}/${MAX_MINE}</span><button type="button" class="textbtn skipmine" id="mineSkip">${mine.length ? 'Skip them this time' : 'Skip'}</button></legend>
       <div class="pills" id="minePills">
         ${mine.map((m) => `<span class="pill on">${esc(m)}<button type="button" data-remove="${esc(m)}" aria-label="Remove ${esc(m)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.5 3.5 5 5m0-5-5 5"/></svg></button></span>`).join('')}
         ${mine.length < MAX_MINE ? ideas.map((s) => `<button type="button" class="pill idea" data-add="${esc(s)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5v7M2.5 6h7"/></svg>${esc(s)}</button>`).join('') : ''}
@@ -206,6 +210,9 @@ function askHome() {
     if (b.dataset.add) add(b.dataset.add);
     if (b.dataset.remove) { state.home.custom = (state.home.custom || []).filter((m) => m !== b.dataset.remove); redraw(); }
     if (b.id === 'mineAdd') add($('#mineInput').value);
+    if (b.id === 'mineOpen') { state.mineOpen = true; redraw(); $('#mineInput')?.focus(); }
+    // Skip: check without must-haves this time; the saved list stays for next time.
+    if (b.id === 'mineSkip') { state.skipNext = true; form.requestSubmit(); }
   };
   form.onkeydown = (e) => {
     if (e.key === 'Enter' && e.target.id === 'mineInput') { e.preventDefault(); add(e.target.value); }
@@ -213,6 +220,9 @@ function askHome() {
 
   form.onsubmit = (e) => {
     e.preventDefault();
+    // Skip applies to this one check only.
+    state.skipMine = !!state.skipNext;
+    state.skipNext = false;
     const pending = $('#mineInput')?.value;
     if (pending) add(pending);
     const d = Object.fromEntries(new FormData(form));
@@ -358,7 +368,7 @@ function render({ enter = false } = {}) {
   const lead = r.findings.find((f) => f.lead);
   // Heads-ups and high-stakes gaps first, then open questions, then what's fine.
   // Ties follow the order a buyer thinks in: get it home, fit it, live with it.
-  const weight = (f) => (f.status === 'watch' || f.severity === 'high' ? 0 : f.status === 'unknown' ? 1 : 2);
+  const weight = (f) => (f.status === 'watch' || f.severity === 'high' ? 0 : f.mine && f.status === 'unknown' ? 1 : f.status === 'ok' ? 2 : 3);
   const TOPIC = ['getting_in', 'fit', 'wash', 'dry', 'if_wrong', 'assembly', 'discount'];
   const rest = r.findings
     .filter((f) => f !== lead)
@@ -375,7 +385,7 @@ function render({ enter = false } = {}) {
   $('#result').innerHTML = `
     <div class="item">${itemRow(p)}</div>
     ${p.variant.confirmed && p.variant.title ? `<p class="variant">Size and colour from the link: <strong>${esc(p.variant.title)}</strong> · <a href="${esc(p.variant.url)}" target="_blank" rel="noopener">change on ${esc(p.seller.name)}’s page</a></p>` : ''}
-    <p class="context">${esc([contextLine(), (state.home.custom || []).length ? `${state.home.custom.length} must-have${state.home.custom.length > 1 ? 's' : ''}.` : ''].filter(Boolean).join(' '))} <button class="textbtn" id="edit">Edit checklist</button></p>
+    <p class="context">${esc([contextLine(), (state.home.custom || []).length && !state.skipMine ? `${state.home.custom.length} must-have${state.home.custom.length > 1 ? 's' : ''}.` : state.skipMine && (state.home.custom || []).length ? 'Must-haves skipped.' : ''].filter(Boolean).join(' '))} <button class="textbtn" id="edit">Edit checklist</button></p>
     ${lead ? leadHtml(lead) : `<div class="allclear">${icon('ok', 'drawn')}<div><strong>Works for you</strong><span>Nothing in ${esc(p.seller.name)}’s terms gets in the way.</span></div></div>`}
     ${rest.length ? `<div class="rows">${visible.map(rowHtml).join('')}${hidden ? `<button class="more" id="more">${hidden} more checked</button>` : ''}</div>` : ''}
     <div class="decide">
@@ -391,8 +401,8 @@ function render({ enter = false } = {}) {
       <summary>How this was checked</summary>
       <ol>${r.trace.map((t) => `<li><code>${esc(t.label)}</code> ${esc(t.detail)} · ${t.ms} ms</li>`).join('')}</ol>
       
-      ${gaps.length ? `<p>For ${esc(p.seller.name)}: the listing doesn’t state ${gaps.map((g) => esc(g.topic.toLowerCase())).join(' or ')}. Stating it would answer buyers before they ask.</p>` : ''}
-    </details>`;
+    </details>
+    ${gaps.length ? `<aside class="clarify"><p class="ct">What ${esc(p.seller.name)} could clarify</p><p>${gaps.map((g) => esc(g.mine ? g.label : g.topic)).join(' · ')}</p><p class="cs">Stating these would answer buyers before they have to ask.</p></aside>` : ''}`;
   const result = $('#result');
   if (enter) {
     // The authored moment: the one finding surfaces, then the rest settles in.

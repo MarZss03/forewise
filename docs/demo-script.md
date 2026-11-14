@@ -1,46 +1,45 @@
 # 3-minute demo script
 
-Target 2:50. Screen shows the prototype the whole time.
+Target about 2:50. The prototype is on screen the whole time. Spend the time on **why**, not on colours.
 
-**Before recording:** run both examples once so they're cached (the first check takes about 2 seconds). Clear the remembered answers (`localStorage.clear()` in the console), so the three taps appear on camera.
+**Before recording**
+- Open https://forewise.onrender.com once to wake it; the free plan sleeps.
+- Run the sofa once so it's cached.
+- In the console, run `localStorage.clear()` so the checklist starts empty.
+- Check the sofa's checkout still shows the **Black Friday20** discount. It's a live promotion and will end; if it's gone, lead with the stairs fee instead.
 
 ---
 
-### 0:00 – 0:35 · The problem
-*Screen: Forewise start screen.*
+### 0:00 – 0:30 · The problem, and what I chose not to build
+> “People increasingly find products in posts, chats and AI answers. Finding something isn't the hard part. Feeling sure enough to pay is. So I deliberately didn't build another discovery experience. Forewise starts after discovery: you've already found the sofa, and the question is whether it works for *your* place. That answer lives in the seller's fine print, and first-time renters usually read it after they've paid.”
 
-> “Finding a sofa today takes ten seconds. You see it on Instagram, or an AI recommends it. What's hard, especially the first time you furnish a place, is knowing whether it works for *your* home. That answer is in the seller's fine print, and most people read it after they've paid.
+### 0:30 – 1:05 · Catalog and UCP, and why both
+*Open the sofa from **Try a real product**.*
+> “Shopify Catalog resolves a product found anywhere back to the exact Shopify product and merchant. That matters because Catalog groups the same product across many stores.
+> UCP lets me test the purchase, not just read the listing. Forewise opens a real checkout session with the store, with no personal data: the live price, tax estimate and any automatic discounts.”
+
+*Three taps (3rd floor, no elevator, rather not assemble), then add one must-have, **Free returns**. Check.*
+
+### 1:05 – 2:00 · Three judgement calls
+> “First: the live checkout applies a CA$259.99 Black Friday discount, but the store's own policy says discounted items can't be returned. You only see that by putting the checkout and the policy side by side. The store's own words are right under the warning.” *(point at the inline quote)*
 >
-> I picked one real sofa from a real Shopify store. Its terms say stairs cost extra, fitting it through your door is your problem, and sale items can't be returned. For a renter on a third-floor walk-up, any one of those is a few hundred dollars. For the merchant, it's a return or a chargeback. The store's own policy says it words things carefully ‘to reduce disputes and chargebacks.’”
-
-### 0:35 – 2:05 · The solution
-*Tap “a sofa from Instagram”.*
-
-> “Forewise starts where discovery ends: with a link. Shopify Catalog's `lookup_catalog` resolves the exact product **and the exact seller**. That matters, because Catalog groups the same product across many stores.”
-
-*Three taps: Vancouver · 3rd · No elevator · Rather not.*
-
-> “Three taps about my place, no tape measure, and it remembers them.”
-
-*Result appears.*
-
-> “It doesn't give me a score or ten warnings. It gives me one thing to know. Forewise opened a real **UCP checkout session** with this store. Checkout automatically applies a ‘Black Friday20’ discount, and the store's refund policy says discounted items can't be returned. Here are both sources.” *(tap Source)*
+> “Second: ‘doesn't fit’ and ‘the store doesn't say’ are different things. Two flights of stairs cost CA$100, quoted. The dimensions aren't stated at all, so Forewise says so instead of guessing, and I can ask the store directly through UCP.”
 >
-> “I can ask the store directly. That's UCP's `ask_business`.” *(tap Ask)* “The store's own assistant can't confirm it either, so I know to ask a person before I pay.”
->
-> “Two more things, ranked for me: two flights of stairs add $100, under the Greater Vancouver clause. And the seller makes fit my responsibility, but the listing has no dimensions.”
->
-> “And I decide. If I'm fine with something, it's fine for this purchase only.” *(tap “I'm fine with this”)*
->
-> “Continue goes to the merchant's own checkout through the same UCP session. The merchant stays merchant of record, and the buyer arrives knowing what they signed up for.”
+> “Third: the buyer decides. If I'm fine with a trade-off, it's fine for this purchase only. It doesn't rewrite my preferences.” *(tap “I'm fine with this”)*
 
-*Quick cut: the sweater link, already answered.*
+*Scroll to **What Accents@Home could clarify**.*
+> “The merchant side: every ‘not stated’ is a gap in the listing. The goal isn't fewer sales. It's that the buyers who do pay know what they're signing up for, and that's what keeps them from becoming returns.”
 
-> “Same engine, different routine: I tumble dry, this sweater dries flat. Catalog didn't have my exact size. The store's UCP checkout confirmed Medium.”
-
-### 2:05 – 2:50 · Reflection
-*Screen: open “How this was checked”, then docs/qa.md table.*
-
-> “The weakest part is reading policies with rules. I tested it on 60 live listings: 18% of claims were wrong on the first pass, and 3% on a fresh holdout set after fixes. Each error is now a regression test. When it's unsure, it says ‘not stated’. That's honest, but it's also the most common answer.
+### 2:00 – 2:50 · Reflection
+> “The weakest part: Forewise can detect uncertainty, but it can't always resolve it. Policies are unstructured text, attributes are often missing, and ‘not stated’ is the most common answer. I tested the rules on 60 live listings and fixed every wrong claim I found. I also tested with simulated shoppers, and to be honest, on a clear product page they found the same problem about as fast without Forewise.
 >
-> With more time and tokens, I'd do three things. First, replace the rules with an extraction model that can only answer with a quote, measured on this same harness. Second, let merchants ask Sidekick which questions their product pages leave unanswered. If shoppers keep asking whether a sweater can go in the dryer, that tells the merchant exactly what to clarify. Third, ship it where discovery happens: as a UCP tool an AI shopping agent can call, and as a share target from Instagram. Then measure the real outcome, which is fewer returns and faster, more accurate decisions.”
+> With more time I'd do three things. First, separate confirmed facts, calculated estimates and interpretations more explicitly. Second, let merchants ask Sidekick which questions their pages leave unanswered: if shoppers keep asking whether a sweater can go in the dryer, that tells the merchant exactly what to fix. Third, test with real people whether it changes the decision, not just the feeling.”
+
+---
+
+## Notes on what was kept from outside feedback (and why)
+- **Kept:** “I deliberately didn't build discovery”, the precise Catalog-vs-UCP lines, the merchant framing, and “detect but not always resolve” as the weakness. They're accurate and specific.
+- **Changed:** “preventing purchases likely to become returns”. Merchants hear “fewer sales”. The honest claim is better-informed buyers. Whether returns fall is untested.
+- **Changed:** the CA$232.96 example. With the discount it may be final sale, and then no return is possible at all, which is the stronger point.
+- **Not used:** the two-seat vs four-seat comparison example. “Compare other shops” is real but secondary, and it doesn't need demo time.
+- **Not claimed:** that Catalog resolves *every* link. It misses some (SKIMS links needed a search fallback), and stores outside Shopify Catalog aren't covered.
