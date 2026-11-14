@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forewise</title>
+  <meta name="description" content="Check a product against your home and the store's own terms before you buy. Built on Shopify Catalog and UCP." />
+  <meta name="theme-color" content="#f5efe6" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,650&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <aside class="pitch">
+      <a class="brand" href="/" aria-label="Forewise, start over">
+        <svg class="mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><clipPath id="hz-a"><rect x="0" y="0" width="24" height="16.2"/></clipPath></defs><g clip-path="url(#hz-a)"><circle class="sun" cx="12" cy="16.5" r="6.4"/></g><g class="rays"><path d="M12 5.2V3.4"/><path d="m6.2 7.7-1.3-1.3"/><path d="m17.8 7.7 1.3-1.3"/></g><path class="horizon" d="M3.5 17.4h17"/></svg>
+        Forewise
+      </a>
+      <h1 class="display"><span class="ln"><span>Hindsight,</span></span> <span class="ln"><span>before you&nbsp;buy.</span></span></h1>
+      <p class="lede">You found it in a post, a chat, an AI answer. Forewise reads the store’s own terms against your home, before you pay.</p>
+      <ul class="how-list">
+        <li>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.25"/><path d="m13 13 3.5 3.5"/></svg>
+          <span>Finds the exact item and seller in <strong>Shopify Catalog</strong></span>
+        </li>
+        <li>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="2"/><path d="M3 8.5h14"/></svg>
+          <span>Prices it at the store’s own checkout, over <strong>UCP</strong></span>
+        </li>
+        <li>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6.5h10M5 10h10M5 13.5h6"/></svg>
+          <span>Quotes the store for every line, or says it isn’t stated</span>
+        </li>
+      </ul>
+      <p class="credit"><span>Built by <strong>Sanshi Zhang</strong> · Shopify APM take-home</span><span>Live data via <a href="https://shopify.dev/docs/agents/catalog/global-catalog" target="_blank" rel="noopener">Shopify Catalog</a> and <a href="https://ucp.dev" target="_blank" rel="noopener">UCP</a> · not affiliated with the stores shown</span></p>
+    </aside>
+
+    <main class="sheet" id="sheet">
+      <header class="bar">
+        <a class="brand small" href="/" aria-label="Forewise, start over">
+          <svg class="mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><defs><clipPath id="hz-b"><rect x="0" y="0" width="24" height="16.2"/></clipPath></defs><g clip-path="url(#hz-b)"><circle class="sun" cx="12" cy="16.5" r="6.4"/></g><g class="rays"><path d="M12 5.2V3.4"/><path d="m6.2 7.7-1.3-1.3"/><path d="m17.8 7.7 1.3-1.3"/></g><path class="horizon" d="M3.5 17.4h17"/></svg>
+          Forewise
+        </a>
+      </header>
+
+      <section id="start" class="view">
+        <h2 class="title">Check it before you buy</h2>
+        <p class="sub">Paste a link from a post, a chat or an AI answer.</p>
+        <form id="linkForm" class="linkform" autocomplete="off">
+          <label class="sr" for="link">Product link</label>
+          <input id="link" name="link" type="url" inputmode="url" placeholder="https://store.com/products/…" required />
+          <button class="btn primary" type="submit">Check</button>
+        </form>
+        <p id="linkError" class="error" role="alert" hidden></p>
+        <div class="try">
+          <button type="button" class="trybtn" id="tryBtn" aria-expanded="false" aria-controls="tryMenu">
+            Try a real product
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
+          </button>
+          <ul class="trymenu" id="tryMenu" role="menu">
+            <li role="none"><button role="menuitem" data-url="https://accentsathome.ca/products/velmora-upholstered-2-seater-sofa" data-from="Instagram"><span class="tn">2-seater sofa</span><span class="tm">Accents@Home · seen on Instagram</span></button></li>
+            <li role="none"><button role="menuitem" data-url="https://www.megsu.ca/products/acacia-elara-dresser-6-drawers" data-from="TikTok"><span class="tn">6-drawer dresser</span><span class="tm">Megsu · seen on TikTok</span></button></li>
+            <li role="none"><button role="menuitem" data-url="https://therugmarket.ca/products/velvet-crescent-washable-rug" data-from="Pinterest"><span class="tn">Washable rug</span><span class="tm">The Rug Market · saved on Pinterest</span></button></li>
+            <li role="none"><button role="menuitem" data-url="https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set" data-from="an AI chat"><span class="tn">Cookware set</span><span class="tm">Meyer Canada · suggested by an AI chat</span></button></li>
+            <li role="none"><button role="menuitem" data-url="https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740" data-from="a friend"><span class="tn">Knit sweater</span><span class="tm">CHANGE · sent by a friend</span></button></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="home" class="view" hidden>
+        <div class="item" id="item1"></div>
+        <h2 class="title" id="homeTitle">About your place</h2>
+        <form id="homeForm" class="home"></form>
+      </section>
+
+      <section id="reading" class="view" hidden aria-live="polite">
+        <div class="item" id="item2"></div>
+        <p class="status"><span class="spin" aria-hidden="true"></span><span id="statusText">Checking…</span></p>
+      </section>
+
+      <section id="result" class="view" hidden></section>
+    </main>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

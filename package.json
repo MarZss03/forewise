@@ -1,0 +1,13 @@
+{
+  "type": "module",
+  "name": "before-i-buy",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/rules.test.mjs",
+    "qa": "node scripts/qa.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
