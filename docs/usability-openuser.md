@@ -180,3 +180,16 @@ Statuses are as recorded in OpenUser after triage.
 7. **Tell the buyer checkout opens in a new tab**, or open it in the same tab on mobile, so it's clear the hand-off happened.
 8. **Show a visible message when Check is tapped with nothing selected.** Unverified whether the native "required" bubble shows on phones.
 9. **Tooling, not Forewise:** OpenUser should open the run's actual start URL (deep link included), refuse or isolate parallel runs sharing one tester MCP, and fix `browser_screenshot`, which returned "Artifact not found" (404) in every run.
+
+## Fixed after this report (Nov 14)
+| Finding | Fix |
+|---|---|
+| Returns said 21 days; online orders get 14 | Terms written for in-store purchases are ignored for an online buyer. Verified live: "14-day returns", quoting the online section (86953d2) |
+| "Source" looked empty; testers quoted Forewise, not the store | The store's own words now sit inline under every finding (“Store's listing: ‘Lay flat to Dry’”). The toggle only holds the full list and links |
+| Size and colour picked with no way to change | “Size and colour from the link: Blue Horizon Fleck / Medium · change on CHANGE's page” |
+| Exception needed two taps; heading still warned | Accepting is instant (no transition) and the card reads “You're okay with this, for this purchase” |
+| “Unused and boxed” for a sweater | Non-furniture items say “unused, in its original packaging” |
+| Checkout opened a new tab silently | The button has an ↗ icon and an accessible label, and the line under it says it opens the store's checkout in a new tab |
+| (Buyer feedback) Checklist only appeared the first time per product type, with no way back | The checklist opens for every product, pre-filled (“Check with my checklist”), with “← Pick another product” |
+
+Not re-run with OpenUser yet; checked by hand in the browser.

@@ -60,6 +60,8 @@ async function api(path, opts) {
 
 // ---------- start ----------
 $('#linkForm').addEventListener('submit', (e) => { e.preventDefault(); start($('#link').value.trim(), ''); });
+$('#backStart').addEventListener('click', () => { history.replaceState(null, '', '/'); show('start'); $('#link').focus({ preventScroll: true }); });
+
 // "Try a real product" menu: click or keyboard, closes on outside click / Escape.
 const tryBtn = $('#tryBtn');
 const tryMenu = $('#tryMenu');
@@ -91,7 +93,7 @@ async function start(url, from) {
   try {
     state.found = await api('/api/resolve?' + new URLSearchParams({ url }));
     history.replaceState(null, '', '?' + new URLSearchParams(from ? { url, from } : { url }));
-    knowsHome(state.found.category) ? runCheck() : askHome();
+    askHome();
   } catch (e) {
     err.textContent = e.message;
     err.hidden = false;
@@ -101,8 +103,8 @@ async function start(url, from) {
   }
 }
 
-// What we need to know about the buyer, per kind of product. The checklist is
-// shown once so they can add must-haves; after that it's one tap away.
+// Whether we already know this buyer's answers for this kind of product.
+// The checklist always opens (pre-filled) so must-haves can be edited on any product.
 const knowsHome = (cat) => {
   const h = state.home;
   if (!h.seenChecklist) return false;
@@ -177,7 +179,7 @@ function askHome() {
       ${chips('assemble', 'Assemble it yourself?', [['yes', 'Sure'], ['no', 'Rather not']], h.assemble)}`;
   }
   form.innerHTML = `${place}<div id="mineWrap">${mineHtml(category)}</div>
-    <button class="btn primary block" type="submit">Check</button><p class="note-sm">Saved on this device.</p>`;
+    <button class="btn primary block" type="submit">${knowsHome(category) ? 'Check with my checklist' : 'Check'}</button><p class="note-sm">Saved on this device.</p>`;
 
   const sync = () => {
     if (!form.floor) return;
@@ -273,9 +275,18 @@ function contextLine() {
 
 function sources(f) {
   if (!f.evidence?.length) return '';
-  return `<details class="src"><summary>${SVG.small}Source</summary><ul>${f.evidence
+  return `<details class="src"><summary>${SVG.small}${f.evidence.length > 1 ? `All sources (${f.evidence.length})` : 'Open the source'}</summary><ul>${f.evidence
     .map((e) => `<li>${e.data ? `<div class="data">${esc(e.quote)}</div>` : `<q>${esc(e.quote)}</q>`}<span class="from">${esc(e.source.label)}${e.section ? `, under “${esc(e.section)}”` : ''}${e.source.url ? ` · <a href="${esc(e.source.url)}" target="_blank" rel="noopener">open</a>` : ''}</span></li>`)
     .join('')}</ul></details>`;
+}
+
+const SAID_BY = { seller_policy: 'Store policy', catalog: 'Store’s listing', catalog_inferred: 'Shopify’s inferred spec', ucp_checkout: 'Store checkout', ucp_ask: 'Store assistant' };
+// The first thing the store actually wrote, shown where the claim is, not behind a toggle.
+function saidHtml(f) {
+  const e = f.evidence?.find((x) => !x.data) || f.evidence?.[0];
+  if (!e) return '';
+  const text = e.quote.length > 170 ? e.quote.slice(0, 167).replace(/\s+\S*$/, '') + '…' : e.quote;
+  return `<p class="said"><span class="by">${esc(SAID_BY[e.source.kind] || 'Store')}</span>${e.data ? esc(text) : `<q>${esc(text)}</q>`}</p>`;
 }
 
 function breakdown(f, currency) {
@@ -312,8 +323,9 @@ function leadHtml(f) {
   const st = statusOf(f);
   const currency = state.report.product.variant.price.currency;
   return `<section class="lead ${st}" data-id="${esc(f.id)}">
-    <header>${icon(st, drawnClass(f))}<h3>${esc(f.title)}</h3></header>
-    ${st === 'accepted' ? '<p class="d">Fine for this purchase. Your usual answers stay the same.</p>' : f.detail ? `<p class="d">${esc(f.detail)}</p>` : ''}
+    <header>${icon(st, drawnClass(f))}<h3>${st === 'accepted' ? 'You’re okay with this, for this purchase' : esc(f.title)}</h3></header>
+    ${st === 'accepted' ? `<p class="d was">${esc(f.title)} Your usual answers stay the same.</p>` : f.detail ? `<p class="d">${esc(f.detail)}</p>` : ''}
+    ${saidHtml(f)}
     <div class="rest">
       ${st === 'accepted' ? '' : breakdown(f, currency)}
       ${sources(f)}
@@ -336,7 +348,7 @@ function rowHtml(f) {
       <span class="rt"><span class="rl">${esc(label)}${f.mine ? '<i>Yours</i>' : ''}</span><span class="rv">${esc(value.charAt(0).toUpperCase() + value.slice(1))}</span>${st === 'accepted' ? '<span class="fine-with">Fine for this purchase</span>' : ''}</span>
       ${SVG.chev}
     </button>
-    <div class="fold"><div><div class="body">${f.detail && st !== 'accepted' ? `<p class="d">${esc(f.detail)}</p>` : ''}${st === 'accepted' ? '' : breakdown(f, currency)}${sources(f)}${answerBox(f)}${actions(f)}</div></div></div>
+    <div class="fold"><div><div class="body">${f.detail && st !== 'accepted' ? `<p class="d">${esc(f.detail)}</p>` : ''}${saidHtml(f)}${st === 'accepted' ? '' : breakdown(f, currency)}${sources(f)}${answerBox(f)}${actions(f)}</div></div></div>
   </div>`;
 }
 
@@ -362,12 +374,13 @@ function render({ enter = false } = {}) {
 
   $('#result').innerHTML = `
     <div class="item">${itemRow(p)}</div>
+    ${p.variant.confirmed && p.variant.title ? `<p class="variant">Size and colour from the link: <strong>${esc(p.variant.title)}</strong> · <a href="${esc(p.variant.url)}" target="_blank" rel="noopener">change on ${esc(p.seller.name)}’s page</a></p>` : ''}
     <p class="context">${esc([contextLine(), (state.home.custom || []).length ? `${state.home.custom.length} must-have${state.home.custom.length > 1 ? 's' : ''}.` : ''].filter(Boolean).join(' '))} <button class="textbtn" id="edit">Edit checklist</button></p>
     ${lead ? leadHtml(lead) : `<div class="allclear">${icon('ok', 'drawn')}<div><strong>Works for you</strong><span>Nothing in ${esc(p.seller.name)}’s terms gets in the way.</span></div></div>`}
     ${rest.length ? `<div class="rows">${visible.map(rowHtml).join('')}${hidden ? `<button class="more" id="more">${hidden} more checked</button>` : ''}</div>` : ''}
     <div class="decide">
-      <a class="btn primary block" href="${esc(co?.continue_url || p.variant.checkout_url)}" target="_blank" rel="noopener">Continue to checkout · ${total}</a>
-      <p class="fine">${[co && 'Tax estimated until you add an address', co?.discounts.length && `${esc(co.discounts.map((d) => d.title).join(', '))} applied`, 'delivery at checkout', stairs && `stairs +${money(stairs, co?.currency)}`].filter(Boolean).join(' · ')}</p>
+      <a class="btn primary block" href="${esc(co?.continue_url || p.variant.checkout_url)}" target="_blank" rel="noopener" aria-label="Continue to ${esc(p.seller.name)}’s checkout, ${total}, opens in a new tab">Continue to checkout · ${total} <svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg></a>
+      <p class="fine">${[`Opens ${esc(p.seller.name)}’s checkout in a new tab`, co && 'tax estimated until you add an address', co?.discounts.length && `${esc(co.discounts.map((d) => d.title).join(', '))} applied`, 'delivery at checkout', stairs && `stairs +${money(stairs, co?.currency)}`].filter(Boolean).join(' · ')}</p>
     </div>
     <div class="links">
       ${r.category === 'furniture' ? '<button class="textbtn" id="compare">Compare other shops</button>' : '<span></span>'}
@@ -409,7 +422,8 @@ $('#result').addEventListener('click', async (e) => {
     t.setAttribute('aria-expanded', open);
     return;
   }
-  if (t.dataset.accept) { state.accepted.add(t.dataset.accept); state.justAccepted = t.dataset.accept; return morph(); }
+  // Instant, no transition: the first tap must visibly land.
+  if (t.dataset.accept) { state.accepted.add(t.dataset.accept); state.justAccepted = t.dataset.accept; return keepScroll(render); }
   if (t.dataset.undo) { state.accepted.delete(t.dataset.undo); return morph(); }
   if (t.dataset.expand) { state.answers[t.dataset.expand].expanded = true; return morph(); }
   if (t.dataset.ask) {
@@ -430,6 +444,8 @@ $('#result').addEventListener('click', async (e) => {
   }
   if (t.dataset.run) { $('#link').value = t.dataset.run; start(t.dataset.run, ''); }
 });
+
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
 
 // Re-render the result in place; cards morph between states instead of jumping.
 function morph() {
