@@ -149,7 +149,7 @@ function mineHtml(category) {
   }
   return `
     <fieldset class="q mine">
-      <legend>Your must-haves <span class="count">${mine.length}/${MAX_MINE}</span><button type="button" class="textbtn skipmine" id="mineSkip">${mine.length ? 'Skip them this time' : 'Skip'}</button></legend>
+      <legend>Your must-haves <span class="count">${mine.length}/${MAX_MINE}</span></legend>
       <div class="pills" id="minePills">
         ${mine.map((m) => `<span class="pill on">${esc(m)}<button type="button" data-remove="${esc(m)}" aria-label="Remove ${esc(m)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.5 3.5 5 5m0-5-5 5"/></svg></button></span>`).join('')}
         ${mine.length < MAX_MINE ? ideas.map((s) => `<button type="button" class="pill idea" data-add="${esc(s)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5v7M2.5 6h7"/></svg>${esc(s)}</button>`).join('') : ''}
@@ -183,7 +183,9 @@ function askHome() {
       ${chips('assemble', 'Assemble it yourself?', [['yes', 'Sure'], ['no', 'Rather not']], h.assemble)}`;
   }
   form.innerHTML = `${place}<div id="mineWrap">${mineHtml(category)}</div>
-    <button class="btn primary block" type="submit">${knowsHome(category) ? 'Check with my checklist' : 'Check'}</button><p class="note-sm">Saved on this device.</p>`;
+    <button class="btn primary block" type="submit">${knowsHome(category) ? 'Check with my checklist' : 'Check'}</button>
+    <button type="button" class="btn secondary block skipbtn" id="mineSkip" ${(h.custom || []).length ? '' : 'hidden'}>Continue without must-haves →</button>
+    <p class="note-sm">Saved on this device.</p>`;
 
   const sync = () => {
     if (!form.floor) return;
@@ -195,7 +197,10 @@ function askHome() {
   sync();
 
   // Must-haves: add from ideas, add your own, remove. Re-render only that block.
-  const redraw = () => { $('#mineWrap').innerHTML = mineHtml(category); };
+  const redraw = () => {
+    $('#mineWrap').innerHTML = mineHtml(category);
+    $('#mineSkip').hidden = !(state.home.custom || []).length;
+  };
   const add = (text) => {
     const t = text.trim().replace(/\s+/g, ' ');
     const mine = state.home.custom || [];
@@ -355,7 +360,7 @@ function rowHtml(f) {
   return `<div class="row ${st} ${open ? 'open' : ''} ${f.mine ? 'mine' : ''}" data-id="${esc(f.id)}" style="view-transition-name: row-${esc(f.id)}">
     <button class="head" data-toggle="${esc(f.id)}" aria-expanded="${open}">
       ${icon(st, drawnClass(f))}
-      <span class="rt"><span class="rl">${esc(label)}${f.mine ? '<i>Yours</i>' : ''}</span><span class="rv">${esc(value.charAt(0).toUpperCase() + value.slice(1))}</span>${st === 'accepted' ? '<span class="fine-with">Fine for this purchase</span>' : ''}</span>
+      <span class="rt"><span class="rl">${esc(label)}${f.mine || f.yours ? '<i>Yours</i>' : ''}</span><span class="rv">${esc(value.charAt(0).toUpperCase() + value.slice(1))}</span>${st === 'accepted' ? '<span class="fine-with">Fine for this purchase</span>' : ''}</span>
       ${SVG.chev}
     </button>
     <div class="fold"><div><div class="body">${f.detail && st !== 'accepted' ? `<p class="d">${esc(f.detail)}</p>` : ''}${saidHtml(f)}${st === 'accepted' ? '' : breakdown(f, currency)}${sources(f)}${answerBox(f)}${actions(f)}</div></div></div>
@@ -365,31 +370,83 @@ function rowHtml(f) {
 function render({ enter = false } = {}) {
   const r = state.report;
   const p = r.product;
+  const store = Object.fromEntries(r.findings.filter((f) => !f.mine).map((f) => [f.id, f]));
+  const SAME_AS = { 'free returns': 'if_wrong', 'comes with a warranty': 'warranty' };
+  const merged = new Set();
+  for (const f of r.findings) {
+    const twin = f.mine && store[SAME_AS[f.label.toLowerCase()]];
+    if (twin && twin.status === f.status) { twin.yours = f.label; merged.add(f); }
+  }
+  r.findings = r.findings.filter((f) => !merged.has(f));
+  // Pick the lead after merging, so a merged must-have hands its place to the store row it duplicated.
+  for (const m of merged) if (m.lead) { const twin = store[SAME_AS[m.label.toLowerCase()]]; if (twin) twin.lead = true; }
   const lead = r.findings.find((f) => f.lead);
-  // Heads-ups and high-stakes gaps first, then open questions, then what's fine.
-  // Ties follow the order a buyer thinks in: get it home, fit it, live with it.
-  const weight = (f) => (f.status === 'watch' || f.severity === 'high' ? 0 : f.mine && f.status === 'unknown' ? 1 : f.status === 'ok' ? 2 : 3);
-  const TOPIC = ['getting_in', 'fit', 'wash', 'dry', 'if_wrong', 'assembly', 'discount'];
-  const rest = r.findings
-    .filter((f) => f !== lead)
-    .sort((a, b) => weight(a) - weight(b) || Number(!!b.mine) - Number(!!a.mine) || TOPIC.indexOf(a.id) - TOPIC.indexOf(b.id));
-  // The buyer's own must-haves always show; the store's other findings fold after two.
-  const others = rest.filter((f) => !f.mine);
-  const visible = state.showAll ? rest : rest.filter((f) => f.mine || others.indexOf(f) < VISIBLE_ROWS);
-  const hidden = rest.length - visible.length;
+  const TOPIC = ['getting_in', 'fit', 'wash', 'dry', 'stove', 'cleaning', 'if_wrong', 'assembly', 'discount', 'warranty'];
+  const byTopic = (a, b) => Number(!!b.mine) - Number(!!a.mine) || TOPIC.indexOf(a.id) - TOPIC.indexOf(b.id);
+
+  // Sort every finding into what the buyer can rely on and what is theirs to decide.
+  const st = (f) => statusOf(f);
+  const confirmed = r.findings.filter((f) => st(f) === 'ok').sort(byTopic);
+  const accepted = r.findings.filter((f) => st(f) === 'accepted');
+  const toDecide = r.findings.filter((f) => st(f) === 'watch');
+  const notStated = r.findings.filter((f) => st(f) === 'unknown');
+  // Trade-offs the buyer accepted stay visible, filed with what they can rely on.
+  const acceptedRows = accepted.filter((f) => f !== lead);
+  // The lead (most serious) opens the decision list, expanded; other heads-ups follow,
+  // then the buyer's own unanswered must-haves, then the store's other silences (folded after two).
+  const decideRows = toDecide.filter((f) => f !== lead).sort(byTopic);
+  const quietMine = notStated.filter((f) => f !== lead && f.mine);
+  const quietStore = notStated.filter((f) => f !== lead && !f.mine).sort((a, b) => Number(b.severity === 'high') - Number(a.severity === 'high') || byTopic(a, b));
+  const shownQuiet = state.showAll ? quietStore : quietStore.slice(0, VISIBLE_ROWS);
+  const hiddenQuiet = quietStore.length - shownQuiet.length;
+  const leadOpen = lead && (st(lead) === 'watch' || st(lead) === 'unknown' || st(lead) === 'accepted');
+
+  // A balanced verdict first, so the page doesn't open on a warning.
+  const open = toDecide.length;
+  const verdict = !open && !notStated.length
+    ? { cls: 'fit', title: 'Works for you', sub: `Nothing in ${p.seller.name}’s terms gets in the way.` }
+    : !open
+      ? { cls: 'fit', title: 'Looks like a fit', sub: `${notStated.length} detail${notStated.length > 1 ? 's' : ''} the store doesn’t state.` }
+      : confirmed.length > open
+        ? { cls: 'mostly', title: `Mostly a fit · review ${open}`, sub: `${confirmed.length} confirmed for you, ${open} for you to decide.` }
+        : { cls: 'review', title: `Review ${open} thing${open > 1 ? 's' : ''} before buying`, sub: confirmed.length ? `${confirmed.length} already confirmed for you.` : 'The store’s terms raise these for your home.' };
+  const tally = [
+    confirmed.length && `<span class="t ok">${SVG.ok}${confirmed.length} confirmed</span>`,
+    open && `<span class="t watch">${SVG.watch}${open} to decide</span>`,
+    accepted.length && `<span class="t ok">${SVG.ok}${accepted.length} accepted</span>`,
+    notStated.length && `<span class="t unknown">${SVG.unknown}${notStated.length} not stated</span>`,
+  ].filter(Boolean).join('');
+
   const co = r.checkout;
   const stairs = r.findings.find((f) => f.id === 'getting_in')?.cost || 0;
   const total = co ? money(co.total, co.currency) : money(p.variant.price.amount, p.variant.price.currency);
+  // Checkout says what the buyer is carrying into it.
+  const ctaText = open
+    ? `Continue anyway · ${total}`
+    : accepted.length
+      ? `Continue with ${accepted.length} accepted trade-off${accepted.length > 1 ? 's' : ''} · ${total}`
+      : `Continue to checkout · ${total}`;
 
   $('#result').innerHTML = `
     <div class="item">${itemRow(p)}</div>
-    ${p.variant.confirmed && p.variant.title ? `<p class="variant">Size and colour from the link: <strong>${esc(p.variant.title)}</strong> · <a href="${esc(p.variant.url)}" target="_blank" rel="noopener">change on ${esc(p.seller.name)}’s page</a></p>` : ''}
+    ${p.variant.confirmed && p.variant.title ? `<p class="variant">${p.variant.fromLink ? `Size and colour from the link: <strong>${esc(p.variant.title)}</strong> · <a href="${esc(p.variant.url)}" target="_blank" rel="noopener">change on ${esc(p.seller.name)}’s page</a>` : `Checked as <strong>${esc(p.variant.title)}</strong>, the store’s first option · <a href="${esc(p.variant.url)}" target="_blank" rel="noopener">pick your size on ${esc(p.seller.name)}’s page</a>`}</p>` : ''}
     <p class="context">${esc([contextLine(), (state.home.custom || []).length && !state.skipMine ? `${state.home.custom.length} must-have${state.home.custom.length > 1 ? 's' : ''}.` : state.skipMine && (state.home.custom || []).length ? 'Must-haves skipped.' : ''].filter(Boolean).join(' '))} <button class="textbtn" id="edit">Edit checklist</button></p>
-    ${lead ? leadHtml(lead) : `<div class="allclear">${icon('ok', 'drawn')}<div><strong>Works for you</strong><span>Nothing in ${esc(p.seller.name)}’s terms gets in the way.</span></div></div>`}
-    ${rest.length ? `<div class="rows">${visible.map(rowHtml).join('')}${hidden ? `<button class="more" id="more">${hidden} more checked</button>` : ''}</div>` : ''}
+
+    <section class="verdict ${verdict.cls}">
+      <h3>${esc(verdict.title)}</h3>
+      <p>${esc(verdict.sub)}</p>
+      <div class="tally">${tally}</div>
+    </section>
+
+    ${confirmed.length || acceptedRows.length ? `<h4 class="grp">Confirmed for you</h4><div class="rows compact">${[...confirmed, ...acceptedRows].map(rowHtml).join('')}</div>` : ''}
+
+    ${leadOpen || decideRows.length || quietMine.length || shownQuiet.length ? `<h4 class="grp">${open ? 'Needs your decision' : 'Worth knowing'}</h4>` : ''}
+    ${leadOpen ? leadHtml(lead) : ''}
+    ${decideRows.length || quietMine.length || shownQuiet.length ? `<div class="rows">${[...decideRows, ...quietMine, ...shownQuiet].map(rowHtml).join('')}${hiddenQuiet ? `<button class="more" id="more">${hiddenQuiet} more not stated</button>` : ''}</div>` : ''}
+
     <div class="decide">
-      <a class="btn primary block" href="${esc(co?.continue_url || p.variant.checkout_url)}" target="_blank" rel="noopener" aria-label="Continue to ${esc(p.seller.name)}’s checkout, ${total}, opens in a new tab">Continue to checkout · ${total} <svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg></a>
-      <p class="fine">${[`Opens ${esc(p.seller.name)}’s checkout in a new tab`, co && 'tax estimated until you add an address', co?.discounts.length && `${esc(co.discounts.map((d) => d.title).join(', '))} applied`, 'delivery at checkout', stairs && `stairs +${money(stairs, co?.currency)}`].filter(Boolean).join(' · ')}</p>
+      <a class="btn primary block" href="${esc(co?.continue_url || p.variant.checkout_url)}" target="_blank" rel="noopener" aria-label="${esc(ctaText)}, opens ${esc(p.seller.name)}’s checkout in a new tab">${esc(ctaText)} <svg class="ext" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5 3 9"/></svg></a>
+      <p class="fine">${[open && `${open} still open above`, `Opens ${esc(p.seller.name)}’s checkout in a new tab`, co && 'tax estimated until you add an address', co?.discounts.length && `${esc(co.discounts.map((d) => d.title).join(', '))} applied`, 'delivery at checkout', stairs && `stairs +${money(stairs, co?.currency)}`].filter(Boolean).join(' · ')}</p>
     </div>
     <div class="links">
       ${r.category === 'furniture' ? '<button class="textbtn" id="compare">Compare other shops</button>' : '<span></span>'}
@@ -402,7 +459,7 @@ function render({ enter = false } = {}) {
     </details>`;
   const result = $('#result');
   if (enter) {
-    // The authored moment: the one finding surfaces, then the rest settles in.
+    // The authored moment: the verdict lands, then the evidence settles in.
     result.classList.add('enter');
     setTimeout(() => result.classList.remove('enter'), 1000);
   }

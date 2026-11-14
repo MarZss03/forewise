@@ -192,3 +192,33 @@ test('returns: "at the expense of the customer" means you pay return shipping, a
   assert.match(f.detail, /Ask the store before sending it back/);
   assert.match(mine(['Free returns'], { refund: policy })[0].title, /no, you pay return shipping/);
 });
+
+test('returns: a flat return fee and wear conditions are stated for clothing', () => {
+  const f = checkFurniture({
+    product: { title: 'Tee', descriptionText: '' },
+    variant: { url: 'https://x', price: { amount: 6800, currency: 'CAD' } },
+    policies: { shipping_policy: { url: 's', sentences: [] }, refund_policy: { url: 'r', sentences: sentences('We accept returns of domestic orders within 30 days of the date the order was shipped.\nReturns will be subject to a $6 return shipping fee, which will be deducted from your refund.\nIf you select store credit, the return shipping fee will be waived.\nProducts must returned unworn, unwashed, in their original condition and with all tags attached.') } },
+    checkout: null, home, bulky: false,
+  }).find((x) => x.id === 'if_wrong');
+  assert.match(f.title, /30-day returns, \$6 return fee/);
+  assert.match(f.detail, /unworn and unwashed, tags on/);
+  assert.match(f.detail, /unless you take store credit/);
+});
+
+test('fit: "available in 30AA–38AA" and "designed for smaller busts" are a heads-up', () => {
+  const a = Object.fromEntries(checkLaundry({ product: { title: 'T-Shirt Bra', descriptionText: 'Our most-loved T-shirt bra, now specifically designed for smaller busts. Available in 30AA–38AA. Fits true to your SKIMS bra size .' }, variant: { url: 'https://x' }, home: { wash: 'cold', dry: 'tumble_low' } }).map((x) => [x.id, x]));
+  assert.equal(a.fit.status, 'watch');
+  assert.match(a.fit.title, /smaller busts: 30AA–38AA only/);
+});
+
+test('washing: inferred "Machine washable" is used but labelled as inferred', () => {
+  const a = Object.fromEntries(checkLaundry({ product: { title: 'Tee', descriptionText: 'Fits true to size.', metadata: { tech_specs: ['Care Instructions: Machine washable'] } }, variant: { url: 'https://x' }, home: { wash: 'cold', dry: 'tumble_low' } }).map((x) => [x.id, x]));
+  assert.match(a.wash.title, /temperature not stated/);
+  assert.match(a.wash.detail, /inferred/);
+  assert.equal(a.fit.status, 'ok');
+});
+
+test('checklist: "Products marked Final Sale cannot be returned" is not a no for this item; a $6 fee is', () => {
+  const [f] = mine(['Free returns'], { refund: 'Returns will be subject to a $6 return shipping fee, which will be deducted from your refund.\nProducts marked "Final Sale" cannot be returned.' });
+  assert.match(f.title, /no, \$6 return fee/);
+});

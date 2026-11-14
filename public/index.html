@@ -11,14 +11,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,650&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
+  <script>/* settle entrance animations even if the browser paused them */(function(){var d=document.documentElement,t=function(){d.classList.add("settled")};setTimeout(t,1800);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")setTimeout(t,1200)});})();</script>
 </head>
 <body>
   <div class="page">
+    <header class="topnav">
+      <a class="brand" href="/" aria-label="Forewise home"><svg class="mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><clipPath id="hz-n"><rect x="0" y="0" width="24" height="16.2"/></clipPath></defs><g clip-path="url(#hz-n)"><circle class="sun" cx="12" cy="16.5" r="6.4"/></g><g class="rays"><path d="M12 5.2V3.4"/><path d="m6.2 7.7-1.3-1.3"/><path d="m17.8 7.7 1.3-1.3"/></g><path class="horizon" d="M3.5 17.4h17"/></svg>Forewise</a>
+      <nav class="modes" aria-label="Choose a view">
+        <a href="/" aria-current="page">For shoppers</a>
+        <a href="/merchant.html">For merchants</a>
+      </nav>
+    </header>
     <aside class="pitch">
-      <a class="brand" href="/" aria-label="Forewise, start over">
-        <svg class="mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><clipPath id="hz-a"><rect x="0" y="0" width="24" height="16.2"/></clipPath></defs><g clip-path="url(#hz-a)"><circle class="sun" cx="12" cy="16.5" r="6.4"/></g><g class="rays"><path d="M12 5.2V3.4"/><path d="m6.2 7.7-1.3-1.3"/><path d="m17.8 7.7 1.3-1.3"/></g><path class="horizon" d="M3.5 17.4h17"/></svg>
-        Forewise
-      </a>
       <h1 class="display"><span class="ln"><span>Hindsight,</span></span> <span class="ln"><span>before you&nbsp;buy.</span></span></h1>
       <p class="lede">You found it in a post, a chat, an AI answer. Forewise reads the store’s own terms against your home, before you pay.</p>
       <ul class="how-list">
@@ -35,7 +39,6 @@
           <span>Quotes the store for every line, or says it isn’t stated</span>
         </li>
       </ul>
-      <p class="merchant-link"><a href="/merchant.html">For merchants: see what your product page leaves unanswered →</a></p>
       <p class="credit"><span>Built by <strong>Sanshi Zhang</strong> · Shopify APM take-home</span><span>Live data via <a href="https://shopify.dev/docs/agents/catalog/global-catalog" target="_blank" rel="noopener">Shopify Catalog</a> and <a href="https://ucp.dev" target="_blank" rel="noopener">UCP</a> · not affiliated with the stores shown</span></p>
     </aside>
 
@@ -62,6 +65,7 @@
             <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>
           </button>
           <ul class="trymenu" id="tryMenu" role="menu">
+            <li role="presentation" class="mgroup">For your new place</li>
             <li role="none"><button role="menuitem" data-url="https://accentsathome.ca/products/velmora-upholstered-2-seater-sofa" data-from="Instagram"><span class="tn">2-seater sofa</span><span class="tm">Accents@Home · seen on Instagram</span></button></li>
             <li role="none"><button role="menuitem" data-url="https://www.megsu.ca/products/acacia-elara-dresser-6-drawers" data-from="TikTok"><span class="tn">6-drawer dresser</span><span class="tm">Megsu · seen on TikTok</span></button></li>
             <li role="none"><button role="menuitem" data-url="https://motiongrey.com/products/motion-ergo2-series-single-motor-standing-desk-with-tabletop" data-from="Reddit"><span class="tn">Standing desk</span><span class="tm">MotionGrey · recommended on Reddit</span></button></li>
@@ -71,7 +75,9 @@
             <li role="none"><button role="menuitem" data-url="https://therugmarket.ca/products/velvet-crescent-washable-rug" data-from="Pinterest"><span class="tn">Washable rug</span><span class="tm">The Rug Market · saved on Pinterest</span></button></li>
             <li role="none"><button role="menuitem" data-url="https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set" data-from="an AI chat"><span class="tn">Cookware set</span><span class="tm">Meyer Canada · suggested by an AI chat</span></button></li>
             <li role="none"><button role="menuitem" data-url="https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v" data-from="YouTube"><span class="tn">Electric kettle</span><span class="tm">Eight Ounce Coffee · seen on YouTube</span></button></li>
+            <li role="presentation" class="mgroup">Other categories</li>
             <li role="none"><button role="menuitem" data-url="https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740" data-from="a friend"><span class="tn">Knit sweater</span><span class="tm">CHANGE · sent by a friend</span></button></li>
+            <li role="none"><button role="menuitem" data-url="https://skims.com/products/fits-everybody-t-shirt-cocoa" data-from="TikTok"><span class="tn">Fitted T-shirt</span><span class="tm">SKIMS · seen on TikTok</span></button></li>
           </ul>
         </div>
       </section>

@@ -61,7 +61,7 @@
   [unknown] Yours · Your checklist: Under 60 lbs: not stated
 
 === Floor lamp: Gold Floor Lamp Pleated Shade · Bouclair · general
-  [ok] Returns: 30-day returns
+  [watch] Returns: 30-day returns, $9.99 return fee
         “Easy returns: You have a full 30 days from the date of purchase to bring back any items you do not wish to keep.”
   [ok] Price: CA$135.59 at checkout, estimated tax included
         “Subtotal: CA$119.99 · Tax: CA$15.60 · Total: CA$135.59”
@@ -74,7 +74,7 @@
 === Blackout curtain: Bryce Blackout Curtain · Bouclair · laundry
   [unknown] Washing: Washing isn’t specified
   [unknown] Drying: Drying isn’t specified
-  [ok] Returns: 30-day returns
+  [watch] Returns: 30-day returns, $9.99 return fee
         “Easy returns: You have a full 30 days from the date of purchase to bring back any items you do not wish to keep.”
   [ok] Price: CA$55.08 at checkout, estimated tax included
         “Subtotal: CA$64.98 · Item Discounts: −CA$16.24 · Tax: CA$6.34 · Total: CA$55.08”
@@ -86,9 +86,9 @@
 
 === Washable rug: Velvet Crescent Washable Rug · The Rug Market · laundry
   [ok] Washing: Cold machine wash works
-        “Simply wash in cold or lukewarm water on a gentle cycle . Tumble dry on low heat and spin speed or hang to air dry. Do not iron. Do not Wring. Do not ”
+        “Simply wash in cold or lukewarm water on a gentle cycle .”
   [ok] Drying: Low tumble dry works
-        “Simply wash in cold or lukewarm water on a gentle cycle . Tumble dry on low heat and spin speed or hang to air dry. Do not iron. Do not Wring. Do not ”
+        “Tumble dry on low heat and spin speed or hang to air dry.”
   [ok] Returns: 30-day returns
         “We have a 30-day return policy, which means you have 30 days after receiving your item to request a return.”
   [ok] Price: CA$112.99 at checkout, estimated tax included
@@ -103,6 +103,7 @@
         “Machine wash cold on delicate setting”
   [LEAD watch] Drying: You tumble dry. This one dries flat.
         “Lay flat to Dry”
+  [unknown] Fit: Fit isn’t described
   [watch] Returns: 14-day returns
         “We have a 14-day return policy, which means you have 14 days after receiving your item to request a return.”
   [ok] Price: CA$110.74 at checkout, estimated tax included
@@ -110,6 +111,22 @@
   [unknown] Yours · Your checklist: Made in USA: not stated
   [watch] Yours · Your checklist: Free returns: no, you pay return shipping
         “NOTE - The cost of returning an item will be at the expense of the customer, unless other terms have been agreed upon prior to return shipment taking ”
+  [unknown] Yours · Your checklist: Comes with a warranty: not stated
+  [unknown] Yours · Your checklist: Under 60 lbs: not stated
+
+=== SKIMS tee: FITS EVERYBODY T-SHIRT | COCOA · SKIMS · laundry
+  [ok] Washing: Machine washable, temperature not stated
+        “Care Instructions: Machine washable”
+  [unknown] Drying: Drying isn’t specified
+  [ok] Fit: Fits true to size, the store says
+        “Fits true to size.”
+  [watch] Returns: 30-day returns, $6 return fee
+        “We accept returns of domestic orders within 30 days of the date the order was shipped.”
+  [ok] Price: CA$90.00 at checkout, estimated tax included
+        “Subtotal: CA$90.00 · Total: CA$90.00”
+  [unknown] Yours · Your checklist: Made in USA: not stated
+  [LEAD watch] Yours · Your checklist: Free returns: no, $6 return fee
+        “Returns will be subject to a $6 return shipping fee, which will be deducted from your refund.”
   [unknown] Yours · Your checklist: Comes with a warranty: not stated
   [unknown] Yours · Your checklist: Under 60 lbs: not stated
 

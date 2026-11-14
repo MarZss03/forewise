@@ -306,3 +306,14 @@ The "checklist opens on every product, pre-filled, with ← Pick another product
 - **Who pays return shipping:** “The cost of returning an item will be at the expense of the customer” now reads as *Return shipping is on you*. The must-have shows *Free returns: no, you pay return shipping* instead of *Not stated*.
 - **Approval first:** “have confirmation of return prior to shipping” now adds *Ask the store before sending it back.*
 - Checked across all 10 demo products. Only the sweater's two return lines changed. 32 tests pass.
+
+## Fixed after the manual test round (Nov 14)
+| Finding | Fix |
+|---|---|
+| **P0:** merchant headline rendered as fragments at 1280px | Entrance animations now settle to their final state even if the browser pauses them (`html.settled`). Content never depends on an animation finishing |
+| Result page opened on a warning ("finding reasons to talk me out of it") | Verdict first (“Works for you” / “Mostly a fit · review 1” / “Review 3 things before buying”) with confirmed / to decide / not stated counts. Then **Confirmed for you**, then **Needs your decision** with the main item open. The checkout button says what you carry into it (“Continue anyway” / “Continue with 1 accepted trade-off”) |
+| The same issue counted twice (Returns + “Free returns”) | A must-have that restates a store finding merges into it and tags it “Yours” |
+| Skip was a faint link that also started the check unannounced | A labelled secondary button, “Continue without must-haves →”, under the main button, shown only when there are must-haves |
+| The merchant entry looked like a footer link | Top-level switch on both pages: **For shoppers / For merchants** |
+| Only furniture-style checks | SKIMS added under **Other categories**, with real clothing checks: fit from the store's own words, wear and tag conditions, flat return fee (“30-day returns, $6 return fee”), and inferred care labelled as inferred |
+| “Size from the link” when the link named no size | “Checked as COCOA / XXS, the store's first option · pick your size” |

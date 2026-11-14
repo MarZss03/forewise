@@ -13,6 +13,7 @@ export const DEMO = [
   ['Blackout curtain', 'https://www.bouclair.com/products/bryce-blackout-curtain-9406367m'],
   ['Washable rug', 'https://therugmarket.ca/products/velvet-crescent-washable-rug'],
   ['Sweater', 'https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740'],
+  ['SKIMS tee', 'https://skims.com/products/fits-everybody-t-shirt-cocoa'],
   ['Cookware set', 'https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set'],
   ['Kettle', 'https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v'],
 ];

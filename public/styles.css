@@ -476,3 +476,51 @@ body.working .mark .sun { animation: sun-bob 1.6s ease-in-out infinite; }
 .m-list span:not(.ic) { color: var(--body); font-size: 13px; }
 .m-note { margin: 14px 0 0; font-size: 12px; color: var(--faint); }
 .merchant-link { margin-top: 18px; font-size: 13px; }
+
+/* Safety net: entrance animations must never leave content half-drawn.
+   If a browser pauses them (background tab, slow device, screen recorder),
+   html.settled snaps everything to its final state. */
+html.settled .display .ln > span, html.settled .lede, html.settled .how-list li, html.settled .credit,
+html.settled .merchant-link, html.settled .sheet, html.settled body::before { animation: none !important; transform: none; opacity: 1; }
+html.settled .how-list svg *, html.settled .mark .horizon { animation: none !important; stroke-dashoffset: 0; }
+html.settled .mark .sun, html.settled .mark .rays { animation: none; transform: none; opacity: 1; }
+
+/* ---------- top bar: two modes of one product ---------- */
+.topnav { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: clamp(8px, 4vh, 36px); }
+.modes { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 252, 247, 0.7); box-shadow: var(--shadow); }
+.modes a { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 550; color: var(--subdued); text-decoration: none; transition: background-color 180ms, color 180ms; }
+.modes a:hover { color: var(--ink); }
+.modes a[aria-current='page'] { background: var(--primary); color: #fff8ef; box-shadow: 0 1px 2px rgba(42, 30, 22, 0.25); }
+.pitch .display { margin-top: 8px; }
+.bar { display: none !important; }
+.page { padding-top: clamp(24px, 6vh, 56px); }
+.pitch { top: clamp(24px, 6vh, 56px); }
+@media (max-width: 900px) { .topnav { margin-bottom: 4px; } .modes a { padding: 6px 11px; } }
+
+/* skip: visible and labelled, but quieter than the main action */
+.skipbtn { font-size: 14px; padding: 9px 14px; margin-top: -4px; color: var(--ink); }
+
+/* ---------- result: verdict, confirmed, to decide ---------- */
+.verdict { border-radius: var(--radius); padding: 14px 16px; margin-top: 4px; }
+.verdict h3 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
+.verdict p { margin: 2px 0 10px; color: var(--body); font-size: 13.5px; }
+.verdict.fit { background: var(--success-bg); box-shadow: inset 0 0 0 1px var(--success-line); }
+.verdict.fit p { color: #2d4a22; }
+.verdict.review { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+.verdict .tally { display: flex; flex-wrap: wrap; gap: 6px; }
+.verdict .t { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 550; padding: 3px 9px 3px 6px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: var(--ink); }
+.verdict .t svg { width: 12px; height: 12px; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.verdict .t.ok svg { stroke: var(--success); } .verdict .t.watch svg { stroke: #b06d00; } .verdict .t.unknown svg { stroke: var(--subdued); }
+.grp { margin: 18px 0 8px; font-size: 12.5px; font-weight: 600; color: var(--subdued); letter-spacing: 0.01em; }
+.rows.compact .row > button.head { padding: 8px 12px; }
+.rows.compact .rv { color: var(--body); }
+.grp + .lead { margin-top: 0; }
+.lead + .rows { margin-top: 8px; }
+.enter .verdict { animation: unroll 620ms var(--out) both; }
+.enter .rows.compact { animation: rise 420ms 200ms var(--out) both; }
+.enter .lead { animation-delay: 260ms; }
+
+.verdict.mostly { background: #f3f4e6; box-shadow: inset 0 0 0 1px #d9dcb4; }
+
+.trymenu .mgroup { font-size: 11.5px; font-weight: 600; color: var(--faint); padding: 8px 10px 4px; letter-spacing: 0.02em; }
+.trymenu .mgroup:not(:first-child) { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 10px; }
