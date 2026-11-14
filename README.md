@@ -2,6 +2,8 @@
 
 **Hindsight, before you buy.**
 
+**Live:** https://forewise.onrender.com (free plan: the first visit after a quiet spell takes up to a minute to wake).
+
 Forewise checks a product against your home and the seller's own terms before you pay. It starts where discovery ends: you already found the sofa on Instagram or in an AI chat, and you already like it. Forewise reads that seller's real delivery and return terms and prices the item in a live checkout. Then it tells you the one thing worth knowing for *your* place: a third-floor walk-up, no elevator, no DIY assembly.
 
 Made by **Sanshi Zhang** for the Shopify APM take-home (concept, product decisions, QA judgement and demo). Built with Claude Code as the engineering pair.

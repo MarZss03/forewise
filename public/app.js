@@ -367,7 +367,7 @@ function render({ enter = false } = {}) {
     ${rest.length ? `<div class="rows">${visible.map(rowHtml).join('')}${hidden ? `<button class="more" id="more">${hidden} more checked</button>` : ''}</div>` : ''}
     <div class="decide">
       <a class="btn primary block" href="${esc(co?.continue_url || p.variant.checkout_url)}" target="_blank" rel="noopener">Continue to checkout · ${total}</a>
-      <p class="fine">${[co && 'Tax included', co?.discounts.length && `${esc(co.discounts.map((d) => d.title).join(', '))} applied`, 'delivery at checkout', stairs && `stairs +${money(stairs, co?.currency)}`].filter(Boolean).join(' · ')}</p>
+      <p class="fine">${[co && 'Tax estimated until you add an address', co?.discounts.length && `${esc(co.discounts.map((d) => d.title).join(', '))} applied`, 'delivery at checkout', stairs && `stairs +${money(stairs, co?.currency)}`].filter(Boolean).join(' · ')}</p>
     </div>
     <div class="links">
       ${r.category === 'furniture' ? '<button class="textbtn" id="compare">Compare other shops</button>' : '<span></span>'}
