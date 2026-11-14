@@ -175,3 +175,7 @@ test('checklist: a prepaid label with a $9.99 return fee is not free returns', (
   assert.equal(f.status, 'watch');
   assert.match(f.title, /\$9\.99 return fee/);
 });
+
+test('returns: a window stated for domestic orders says so', () => {
+  assert.match(run({ refund: 'We accept returns of domestic orders within 30 days of the date the order was shipped.' }).if_wrong.detail, /domestic orders/);
+});
