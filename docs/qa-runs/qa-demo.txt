@@ -24,7 +24,7 @@
         “Eligible products may be returned within 30 days of delivery , subject to the conditions outlined in this policy.”
   [watch] Assembly: You’d need to assemble it
         “Easy Assembly: Designed for easy assembly in approximately 45 minutes, with the necessary hardware included.”
-  [ok] Price: CA$1,005.69 at checkout, tax included
+  [ok] Price: CA$1,005.69 at checkout, estimated tax included
         “Subtotal: CA$889.99 · Tax: CA$115.70 · Total: CA$1,005.69”
   [unknown] Yours · Your checklist: Made in USA: not stated
   [LEAD watch] Yours · Your checklist: Free returns: no, restocking fee
@@ -52,7 +52,7 @@
         “Easy Shipping & Setup: Our mattress arrives compressed and boxed, making it a breeze to transport and set up in your home. Watch it expand to its full”
   [LEAD watch] Returns: 15-day returns, if still boxed
         “If you are not 100% satisfied with your purchase, you may return or exchange any item within 15 days of purchase when bought directly from www.cloudco”
-  [ok] Price: CA$126.56 at checkout, tax included
+  [ok] Price: CA$126.56 at checkout, estimated tax included
         “Subtotal: CA$112.00 · Tax: CA$14.56 · Total: CA$126.56”
   [unknown] Yours · Your checklist: Made in USA: not stated
   [unknown] Yours · Your checklist: Free returns: not stated
@@ -63,7 +63,7 @@
 === Floor lamp: Gold Floor Lamp Pleated Shade · Bouclair · general
   [ok] Returns: 30-day returns
         “Easy returns: You have a full 30 days from the date of purchase to bring back any items you do not wish to keep.”
-  [ok] Price: CA$135.59 at checkout, tax included
+  [ok] Price: CA$135.59 at checkout, estimated tax included
         “Subtotal: CA$119.99 · Tax: CA$15.60 · Total: CA$135.59”
   [unknown] Yours · Your checklist: Made in USA: not stated
   [LEAD watch] Yours · Your checklist: Free returns: no, $9.99 return fee
@@ -76,7 +76,7 @@
   [unknown] Drying: Drying isn’t specified
   [ok] Returns: 30-day returns
         “Easy returns: You have a full 30 days from the date of purchase to bring back any items you do not wish to keep.”
-  [ok] Price: CA$55.08 at checkout, tax included
+  [ok] Price: CA$55.08 at checkout, estimated tax included
         “Subtotal: CA$64.98 · Item Discounts: −CA$16.24 · Tax: CA$6.34 · Total: CA$55.08”
   [unknown] Yours · Your checklist: Made in USA: not stated
   [LEAD watch] Yours · Your checklist: Free returns: no, $9.99 return fee
@@ -91,7 +91,7 @@
         “Simply wash in cold or lukewarm water on a gentle cycle . Tumble dry on low heat and spin speed or hang to air dry. Do not iron. Do not Wring. Do not ”
   [ok] Returns: 30-day returns
         “We have a 30-day return policy, which means you have 30 days after receiving your item to request a return.”
-  [ok] Price: CA$112.99 at checkout, tax included
+  [ok] Price: CA$112.99 at checkout, estimated tax included
         “Subtotal: CA$99.99 · Tax: CA$13.00 · Total: CA$112.99”
   [LEAD unknown] Yours · Your checklist: Made in USA: not stated
   [unknown] Yours · Your checklist: Free returns: not stated
@@ -103,9 +103,9 @@
         “Machine wash cold on delicate setting”
   [LEAD watch] Drying: You tumble dry. This one dries flat.
         “Lay flat to Dry”
-  [ok] Returns: 21-day returns
-        “We have a 21-day return policy.”
-  [ok] Price: CA$110.74 at checkout, tax included
+  [ok] Returns: 14-day returns
+        “We have a 14-day return policy, which means you have 14 days after receiving your item to request a return.”
+  [ok] Price: CA$110.74 at checkout, estimated tax included
         “Subtotal: CA$98.00 · Tax: CA$12.74 · Total: CA$110.74”
   [unknown] Yours · Your checklist: Made in USA: not stated
   [unknown] Yours · Your checklist: Free returns: not stated
@@ -119,7 +119,7 @@
         “Made in Prince Edward Island Canada, Meyer Confederation is made from superb quality 18/10 stainless steel, and featuring an encapsulated bottom for e”
   [unknown] Returns: No change-of-mind returns stated
         “Our stainless steel cookware, bakeware and flatware is guaranteed to be free from manufacturing defects for 25 years.”
-  [ok] Price: CA$338.99 at checkout, tax included
+  [ok] Price: CA$338.99 at checkout, estimated tax included
         “Subtotal: CA$299.99 · Tax: CA$39.00 · Total: CA$338.99”
   [LEAD watch] Yours · Your checklist: Made in USA: no, made in Canada
         “Made in Prince Edward Island Canada, Meyer Confederation is made from superb quality 18/10 stainless steel, and featuring an encapsulated bottom for e”
@@ -131,7 +131,7 @@
 === Kettle: FELLOW Stagg EKG Pro Electric Pour-Over Kettle (120V) · Eight Ounce Coffee · general
   [ok] Returns: 12-month returns
         “Unopened and unused items can be returned within 12 months from the original order date.”
-  [ok] Price: CA$270.07 at checkout, tax included
+  [ok] Price: CA$270.07 at checkout, estimated tax included
         “Subtotal: CA$239.00 · Tax: CA$31.07 · Total: CA$270.07”
   [unknown] Yours · Your checklist: Made in USA: not stated
   [LEAD watch] Yours · Your checklist: Free returns: no, restocking fee may apply

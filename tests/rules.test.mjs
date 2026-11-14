@@ -179,3 +179,8 @@ test('checklist: a prepaid label with a $9.99 return fee is not free returns', (
 test('returns: a window stated for domestic orders says so', () => {
   assert.match(run({ refund: 'We accept returns of domestic orders within 30 days of the date the order was shipped.' }).if_wrong.detail, /domestic orders/);
 });
+
+test('returns: in-store terms do not apply to an online buyer', () => {
+  const f = run({ refund: 'Return/refund policy for in-store (in-person) orders\nWe have a 21-day return policy.\nReturn/refund policy for online orders\nWe have a 14-day return policy, which means you have 14 days after receiving your item to request a return.' }).if_wrong;
+  assert.match(f.title, /14-day/);
+});
