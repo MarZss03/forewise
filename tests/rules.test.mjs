@@ -222,3 +222,7 @@ test('checklist: "Products marked Final Sale cannot be returned" is not a no for
   const [f] = mine(['Free returns'], { refund: 'Returns will be subject to a $6 return shipping fee, which will be deducted from your refund.\nProducts marked "Final Sale" cannot be returned.' });
   assert.match(f.title, /no, \$6 return fee/);
 });
+
+test('checklist: processing time is not delivery time', () => {
+  assert.equal(mine(['Arrives within 2 weeks'], { ship: 'Please expect a processing time of 3-4 business days for orders placed with standard shipping.' })[0].status, 'unknown');
+});
