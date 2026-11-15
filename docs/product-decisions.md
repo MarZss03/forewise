@@ -94,3 +94,18 @@ Found by the same QA run and fixed:
 Not done: one shared single-page shell for both modes. The prerender plus View Transition removes the reset without rewriting the app.
 
 **Research signal, as it may be stated.** In an early concept test, five frequent online shoppers all said Forewise increased their confidence in deciding whether to buy. That's a small sample and says nothing yet about conversion. The next test is task-based: decision confidence before and after, time to a confident decision, whether people can restate the key trade-off, uncertainty resolved, checkout progression, and return and support-contact intent.
+
+## Merchant insights, toys and beauty (2026-11-15)
+
+- **What shoppers check, for the merchant.** Every shopper check is recorded per product, anonymously, in `data/insights.jsonl`. It keeps the category habits picked, the must-haves (typed or tapped), what came back "not stated", and which questions went on to the store's assistant. It keeps no IP, account or address, only the date. The merchant page shows it as "What shoppers check", and the merchant page's own probe checks aren't counted. On Render's free plan the disk is ephemeral, so the counts reset on each deploy and the panel says since when it counts.
+- **Toys and beauty** each got their own checks, because their decisive questions are ones shoppers rarely think to ask:
+  - Toys: age range, made as a collectible, batteries for anything that lights up, "cannot stand alone".
+  - Beauty: exact shade, vegan or cruelty-free, ingredient list, fragrance for sensitive skin.
+  - Both: "can it go back once opened?"
+- **No-returns stores.** "All sales are final… we do not accept returns of products" (Kylie Cosmetics) is a high-severity finding, and it keeps the verdict from reading "mostly a fit".
+- **Returns pages.** A refund policy that only links to the store's own returns page is followed and quoted as "Store returns page" (Mattel Creations).
+
+**If this became a product** (not built):
+- An *"others are asking"* section: common questions with answers from the store or other buyers, to surface what a shopper wouldn't think to ask.
+- The best checklist for any Shopify product link: an analysis API learns from the must-haves shoppers type themselves. Answers still come with their sources.
+- Sign-in: province, preferences and personal situation remembered, so the checklist starts filled in.
