@@ -524,3 +524,11 @@ html.settled .mark .sun, html.settled .mark .rays { animation: none; transform: 
 
 .trymenu .mgroup { font-size: 11.5px; font-weight: 600; color: var(--faint); padding: 8px 10px 4px; letter-spacing: 0.02em; }
 .trymenu .mgroup:not(:first-child) { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 10px; }
+
+/* the selling point: answers are traced to the store, not generated */
+.proof { margin: 16px 0 0; padding: 10px 14px; max-width: 44ch; border-radius: 10px; background: rgba(255, 252, 247, 0.75); box-shadow: inset 0 0 0 1px var(--border); font-size: 14px; line-height: 1.5; color: var(--body); animation: rise 600ms 320ms var(--out) both; }
+.proof strong { color: var(--ink); font-weight: 650; }
+html.settled .proof { animation: none !important; opacity: 1; transform: none; }
+@media (max-width: 900px) { .pitch .proof { display: none; } }
+.proof-sm { display: none; margin: 8px 0 0; font-size: 13px; color: var(--body); }
+@media (max-width: 900px) { .proof-sm { display: block; } }

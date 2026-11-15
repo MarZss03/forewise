@@ -17,7 +17,8 @@ Target about 2:50. The prototype is on screen the whole time. Spend the time on 
 ### 0:25 – 0:55 · Catalog and UCP, and why both
 *Open **Try a real product → 2-seater sofa**.*
 > “Shopify Catalog resolves a product found anywhere back to the exact Shopify product and merchant. That matters because Catalog groups the same product across many stores.
-> UCP lets me test the purchase, not just read the listing. Forewise opens a real checkout session with the store, with no personal data: the live price, tax estimate and any automatic discounts.”
+> UCP lets me test the purchase, not just read the listing. Forewise opens a real checkout session with the store, with no personal data: the live price, tax estimate and any automatic discounts.
+> And none of this is AI guesswork. Forewise doesn't write answers. It picks out the store's own sentences and data, so every line traces back to the source.”
 
 *Three taps: 3rd floor, no elevator, rather not assemble. Open **Add must-haves (optional)** and add **Free returns**.*
 > “Three facts about my place, and one must-have of my own. All of it is optional, and it's saved for next time.”
