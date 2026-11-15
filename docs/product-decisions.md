@@ -67,3 +67,30 @@ Two things only showed up on real data. Meyer's “refund policy” is a warrant
 
 ## 8. Name
 **Forewise**: being wise beforehand, the opposite of hindsight. Line: *Hindsight, before you buy.* Before choosing it, I ran a quick web search for apps with this name and found none. There has been no trademark or domain check.
+
+## Stanley audit fixes (2026-11-15)
+
+An outside audit of the Stanley 1913 tumbler flow found that Forewise had the right evidence but couldn't connect a typed question to it. "Can I return it after opening it?" showed *Not stated* even though the refund policy said items must be "unused, undamaged, and returned in its original packaging", and the store's own UCP assistant answered it correctly.
+
+What changed:
+
+- **Question → intent → evidence.** Typed return questions are read as an intent: an opened item, a return window, or sale items (`lib/rules/intent.mjs`). Each intent is judged against sentences already fetched. Still rules only, with no model writing answers.
+- **Three answer states**, shown on every row:
+  - *Confirmed by the store*: the store says it directly.
+  - *Interpreted from the store's terms*: Forewise's reading, styled and labelled as Forewise's, never as a quote, with the store's words underneath.
+  - *Not stated · ask the store*.
+- **Merchant FAQ as a source.** It's probed at the usual Shopify paths, with lines kept once and their FAQ section shown. Stanley's FAQ says "a refund minus any shipping fees", so *Free returns* is now "not fully". When the FAQ also says the store "will shoulder the cost of all return shipping fees", both lines are shown and the shopper is told to ask which applies.
+- **Universal + category checklist.** Every purchase gets returns, live price, shipping and (for durable goods) warranty. Drinkware gets dishwasher, leaks, cup holder, hot/cold and replacement parts (`lib/rules/drinkware.mjs`). A store-wide FAQ line about other products (food jars, coolers) isn't used. A hedged line ("the bottom of your product will show if it's dishwasher safe") is shown as a pointer, never as a yes.
+- **Escalation ladder.** First the evidence. Then *Ask the store's assistant* (UCP Ask). If that can't settle it, *Copy question & open the store's contact page*: the real support page found at the store (Stanley's `/pages/contact/help`), with the question on the clipboard.
+- **Source tiers** in every source list, in this order: live checkout → store listing / FAQ / assistant → store policy hosted by Shopify → Shopify's inferred spec → Forewise interpretation, labelled "Not the store's words".
+- **Wide screens.** The page is now `min(88vw, 1500px)` and the result panel 480–600 px. Quotes keep a 62ch reading width, and the result starts higher.
+- **Mode switch.** Each page prerenders the other, and a cross-document View Transition keeps the brand and switch fixed. Entrance animations don't replay when switching. The merchant copy is no longer furniture-only ("against what matters to them").
+
+Found by the same QA run and fixed:
+- A refused checkout (that sweater variant is now sold out) showed as a CA$0.00 price. It now shows as *Sold out in this size and colour*, from the store's UCP checkout.
+- Dispatch times ("ship orders within 1–2 business days", "leave our warehouse within 2–3 days") and an appointment call "1–2 days before your delivery" were read as delivery times.
+- "Opened items may still be returnable, but a restocking fee may apply" is now "Yes, but a restocking fee may apply", not a plain yes.
+
+Not done: one shared single-page shell for both modes. The prerender plus View Transition removes the reset without rewriting the app.
+
+**Research signal, as it may be stated.** In an early concept test, five frequent online shoppers all said Forewise increased their confidence in deciding whether to buy. That's a small sample and says nothing yet about conversion. The next test is task-based: decision confidence before and after, time to a confident decision, whether people can restate the key trade-off, uncertainty resolved, checkout progression, and return and support-contact intent.

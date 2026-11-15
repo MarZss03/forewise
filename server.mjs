@@ -29,6 +29,7 @@ function readHome(q) {
     wash: q.get('wash') === 'warm' ? 'warm' : 'cold',
     stove: ['induction', 'gas', 'electric'].includes(q.get('stove')) ? q.get('stove') : 'electric',
     dishwasher: q.get('dishwasher') === 'no' ? 'no' : 'yes',
+    cupholder: q.get('cupholder') === 'no' ? 'no' : 'yes',
     custom: q.getAll('c').map((s) => s.trim().slice(0, 60)).filter(Boolean).slice(0, 6),
     dry: q.get('dry') === 'hang' ? 'hang' : 'tumble_low',
   };

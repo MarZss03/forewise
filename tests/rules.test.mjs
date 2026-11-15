@@ -226,3 +226,90 @@ test('checklist: "Products marked Final Sale cannot be returned" is not a no for
 test('checklist: processing time is not delivery time', () => {
   assert.equal(mine(['Arrives within 2 weeks'], { ship: 'Please expect a processing time of 3-4 business days for orders placed with standard shipping.' })[0].status, 'unknown');
 });
+
+// ---- intent to evidence (Stanley 1913 audit, 2026-11-15) ----
+import { checkDrinkware } from '../lib/rules/drinkware.mjs';
+import { intentOf } from '../lib/rules/intent.mjs';
+const faqOf = (text) => ({ url: 'https://shop.test/pages/faq', sentences: sentences(text) });
+const mineFaq = (items, { refund = '', faq = '' } = {}) =>
+  checkCustom({
+    product: { title: 'The Quencher | 40 OZ', descriptionText: '' },
+    variant: { url: 'https://shop.test/p' },
+    policies: { shipping_policy: { url: 's', sentences: [] }, refund_policy: { url: 'r', sentences: sentences(refund) } },
+    faq: faqOf(faq),
+    items,
+  });
+
+test('intent: "Can I return it after opening it?" is a returns question about an opened item', () => {
+  assert.deepEqual(intentOf('Can I return it after opening it?'), { topic: 'returns', condition: 'opened', want: 'eligible' });
+  assert.equal(intentOf('Returnable once worn')?.condition, 'opened');
+  assert.equal(intentOf('Pet-friendly'), null);
+});
+
+test('intent: "must be unused… original packaging" answers the opened-item question as an interpretation', () => {
+  const [f] = mineFaq(['Can I return it after opening it?'], { refund: 'Returned item(s) must be unused, undamaged, and returned in its original packaging.' });
+  assert.equal(f.status, 'watch');
+  assert.equal(f.basis, 'interpreted');
+  assert.match(f.title, /Likely no/);
+  assert.match(f.evidence[0].quote, /unused, undamaged/);
+});
+
+test('intent: a store that says opened items are accepted is a direct yes', () => {
+  const [f] = mineFaq(['Can I return it if I opened it?'], { refund: 'Opened items can be returned within 30 days.' });
+  assert.equal(f.status, 'ok');
+  assert.equal(f.basis, 'store');
+});
+
+test('intent: a 45-day question against a 30-day window is a no from the store', () => {
+  const [f] = mineFaq(['Can I return it within 45 days?'], { faq: 'Returns and Refunds\nWe accept returns within (30) days for a refund minus any shipping fees.' });
+  assert.equal(f.status, 'watch');
+  assert.match(f.title, /window is 30 days/);
+});
+
+test('free returns: "a refund minus any shipping fees" in the FAQ is not free', () => {
+  const [f] = mineFaq(['Free returns'], { faq: 'Returns and Refunds\nWe accept returns within (30) days for a refund minus any shipping fees.' });
+  assert.equal(f.status, 'watch');
+  assert.match(f.title, /refund minus shipping fees/);
+});
+
+test('free returns: "we will shoulder the cost of all return shipping fees" is a yes, not a fee', () => {
+  const [f] = mineFaq(['Free returns'], { faq: 'Returns and Refunds\nWe will shoulder the cost of all return shipping fees.' });
+  assert.equal(f.status, 'ok');
+});
+
+test('drinkware: listing words answer leaks, cup holder and temperature; a hedged FAQ line is only a pointer', () => {
+  const a = Object.fromEntries(checkDrinkware({
+    product: { title: 'Tumbler', descriptionText: "This leakproof, insulated tumbler keeps drinks cold for 11 hours, iced for 2 days. It fits comfortably in your car's cupholder." },
+    variant: { url: 'https://x' },
+    faq: faqOf("Product Information\nThe bottom of your product will show if it's dishwasher safe.\nPlease hand-wash any items that are not dishwasher safe."),
+    home: { dishwasher: 'yes', cupholder: 'yes' },
+  }).map((x) => [x.id, x]));
+  assert.equal(a.leaks.status, 'ok');
+  assert.equal(a.cupholder.status, 'ok');
+  assert.match(a.temp.title, /Cold 11 h, Iced 2 days/);
+  assert.equal(a.dishwasher.status, 'unknown');
+  assert.equal(a.dishwasher.evidence.length, 1);
+});
+
+test('drinkware: FAQ lines about other products (food jars, coolers) are not evidence', () => {
+  const a = Object.fromEntries(checkDrinkware({
+    product: { title: 'Tumbler', descriptionText: '' }, variant: { url: 'https://x' },
+    faq: faqOf('Product Information\nOur coffee makers, insulated food jars, and cook sets are dishwasher safe.'),
+    home: { dishwasher: 'yes' },
+  }).map((x) => [x.id, x]));
+  assert.equal(a.dishwasher.status, 'unknown');
+});
+
+test('intent: "opened items may still be returnable, but a restocking fee may apply" is a yes with a cost', () => {
+  const [f] = mineFaq(['Can I return it after opening it?'], { refund: 'Opened items may still be returnable, but a restocking fee may apply.' });
+  assert.equal(f.status, 'watch');
+  assert.match(f.title, /Yes, but a restocking fee may apply/);
+});
+
+test('shipping: an appointment call 1–2 days before delivery is not a delivery time', () => {
+  assert.equal(mine(['Arrives within 2 weeks'], { ship: 'An appointment call is made 1–2 days before your delivery date to schedule an estimated time of delivery.' })[0].status, 'unknown');
+});
+
+test('shipping: "ship orders within 1-2 business days" is dispatch, not delivery', () => {
+  assert.equal(mine(['Arrives within 2 weeks'], { ship: 'We strive to ship orders within 1-2 business days of placement.' })[0].status, 'unknown');
+});

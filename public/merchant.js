@@ -4,7 +4,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// The same ten real products as the shopper page's "Try a real product" menu.
+// The same real products as the shopper page's "Try a real product" menu.
 const STORES = [
   ["Accents@Home · 2-seater sofa", "https://accentsathome.ca/products/velmora-upholstered-2-seater-sofa"],
   ["Megsu · 6-drawer dresser", "https://www.megsu.ca/products/acacia-elara-dresser-6-drawers"],
@@ -16,6 +16,7 @@ const STORES = [
   ["Meyer Canada · cookware set", "https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set"],
   ["Eight Ounce Coffee · electric kettle", "https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v"],
   ["CHANGE · knit sweater", "https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740"],
+  ["Stanley 1913 · insulated tumbler", "https://ca.stanley1913.com/products/quencher-protour-flip-straw-tumbler-40-oz-1-18-l?variant=45613105545268"],
   ["SKIMS · fitted t-shirt", "https://skims.com/products/fits-everybody-t-shirt-cocoa"],
 ];
 
@@ -36,6 +37,13 @@ const FIX = {
   dry: 'Drying instructions: tumble, low heat, line or flat.',
   stove: 'Which cooktops it works on (induction, gas, electric, glass).',
   cleaning: 'Whether it is dishwasher-safe.',
+  dishwasher: 'Whether it is dishwasher-safe, lid and straw included.',
+  leaks: 'Whether it is leakproof when closed.',
+  cupholder: 'Whether it fits a standard car cup holder.',
+  temp: 'How long it keeps drinks cold and hot.',
+  parts: 'Whether replacement lids and straws are sold.',
+  shipping: 'What shipping costs and how long it takes.',
+  warranty: 'Whether there is a warranty, how long, and what it covers.',
 };
 const FIX_MINE = {
   'free returns': 'Who pays for return shipping, and any return or restocking fees.',
@@ -92,5 +100,5 @@ function render(r) {
     ${gaps.length ? `<ul class="m-list gaps">${gaps.map((f) => `<li><span class="ic unknown" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 6.1a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.4"/><path d="M8 12v.1"/></svg></span><div><strong>${esc(label(f))}</strong><span>${esc(fixFor(f))}</span></div></li>`).join('')}</ul>` : ''}
     ${conflicts.length ? `<p class="m-sub">Where your own terms conflict</p><ul class="m-list conflict">${conflicts.map((f) => `<li><span class="ic watch" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.6v5.2"/><path d="M8 11.9v.2"/></svg></span><div><strong>${esc(f.title)}</strong><span>${esc(CONFLICT[f.id])}</span></div></li>`).join('')}</ul>` : ''}
     ${clear.length ? `<p class="m-sub">Already clear to shoppers</p><ul class="m-list clear">${clear.map((f) => `<li><span class="ic ok" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.6 11.3 12.5 4.8"/></svg></span><div><strong>${esc(label(f))}</strong><span>${esc(cap(f.title.replace(/^[^:]+: /, '')))}</span></div></li>`).join('')}</ul>` : ''}
-    <p class="m-note">Checked against a shopper on a third floor with no elevator, with three common must-haves: ${COMMON.join(', ').toLowerCase()}.</p>`;
+    <p class="m-note">Checked against a typical shopper for this kind of product${r.category === 'furniture' ? ' (a third floor, no elevator)' : ''}, with three common must-haves: ${COMMON.join(', ').toLowerCase()}.</p>`;
 }

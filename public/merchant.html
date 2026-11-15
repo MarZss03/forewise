@@ -11,7 +11,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,650&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
-  <script>/* settle entrance animations even if the browser paused them */(function(){var d=document.documentElement,t=function(){d.classList.add("settled")};setTimeout(t,1800);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")setTimeout(t,1200)});})();</script>
+  <script>/* settle entrance animations even if the browser paused them; skip them when switching modes */(function(){var d=document.documentElement,t=function(){d.classList.add("settled")};try{if(sessionStorage.getItem("fw.switch")){sessionStorage.removeItem("fw.switch");t()}}catch(e){}setTimeout(t,1800);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")setTimeout(t,1200)});})();</script>
+  <script>/* the mode switch: mark it, so the other view opens without replaying its entrance */document.addEventListener("click",function(e){var a=e.target.closest(".modes a");if(a&&a.getAttribute("aria-current")!=="page"){try{sessionStorage.setItem("fw.switch","1")}catch(x){}}});</script>
+  <script type="speculationrules">{"prerender":[{"source":"list","urls":["/"]}]}</script>
+  <link rel="prefetch" href="/" />
+  <link rel="modulepreload" href="/app.js" />
 </head>
 <body class="merchant">
   <div class="page">
@@ -24,7 +28,7 @@
     </header>
     <aside class="pitch">
       <h1 class="display"><span class="ln"><span>Answer it</span></span> <span class="ln"><span>before they ask.</span></span></h1>
-      <p class="lede">Shoppers check your product against their home before paying. This shows which of their questions your listing and policies leave unanswered.</p>
+      <p class="lede">Shoppers check your product against what matters to them before paying. This shows which of their questions your listing and policies leave unanswered.</p>
       <p class="credit"><span>Preview built from your own listing and policies, not from shopper data yet.</span><span>Next step: the same answers inside Shopify admin, through Sidekick. <a href="/">Back to the shopper view</a></span></p>
     </aside>
 

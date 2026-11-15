@@ -11,7 +11,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,650&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
-  <script>/* settle entrance animations even if the browser paused them */(function(){var d=document.documentElement,t=function(){d.classList.add("settled")};setTimeout(t,1800);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")setTimeout(t,1200)});})();</script>
+  <script>/* settle entrance animations even if the browser paused them; skip them when switching modes */(function(){var d=document.documentElement,t=function(){d.classList.add("settled")};try{if(sessionStorage.getItem("fw.switch")){sessionStorage.removeItem("fw.switch");t()}}catch(e){}setTimeout(t,1800);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")setTimeout(t,1200)});})();</script>
+  <script>/* the mode switch: mark it, so the other view opens without replaying its entrance */document.addEventListener("click",function(e){var a=e.target.closest(".modes a");if(a&&a.getAttribute("aria-current")!=="page"){try{sessionStorage.setItem("fw.switch","1")}catch(x){}}});</script>
+  <script type="speculationrules">{"prerender":[{"source":"list","urls":["/merchant.html"]}]}</script>
+  <link rel="prefetch" href="/merchant.html" />
+  <link rel="modulepreload" href="/merchant.js" />
 </head>
 <body>
   <div class="page">
@@ -79,6 +83,7 @@
             <li role="none"><button role="menuitem" data-url="https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v" data-from="YouTube"><span class="tn">Electric kettle</span><span class="tm">Eight Ounce Coffee · seen on YouTube</span></button></li>
             <li role="presentation" class="mgroup">Other categories</li>
             <li role="none"><button role="menuitem" data-url="https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740" data-from="a friend"><span class="tn">Knit sweater</span><span class="tm">CHANGE · sent by a friend</span></button></li>
+            <li role="none"><button role="menuitem" data-url="https://ca.stanley1913.com/products/quencher-protour-flip-straw-tumbler-40-oz-1-18-l?variant=45613105545268" data-from="TikTok"><span class="tn">Insulated tumbler</span><span class="tm">Stanley 1913 · seen on TikTok</span></button></li>
             <li role="none"><button role="menuitem" data-url="https://skims.com/products/fits-everybody-t-shirt-cocoa" data-from="TikTok"><span class="tn">Fitted T-shirt</span><span class="tm">SKIMS · seen on TikTok</span></button></li>
           </ul>
         </div>

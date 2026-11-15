@@ -26,6 +26,7 @@ function transition(fn) {
 }
 
 function show(id) {
+  document.body.dataset.view = id;
   const swap = () => { for (const s of ['start', 'home', 'reading', 'result']) $('#' + s).hidden = s !== id; };
   const current = ['start', 'home', 'reading', 'result'].find((s) => !$('#' + s).hidden);
   current === id ? swap() : transition(swap);
@@ -110,6 +111,7 @@ const knowsHome = (cat) => {
   if (!h.seenChecklist) return false;
   if (cat === 'laundry') return !!(h.wash && h.dry);
   if (cat === 'kitchen') return !!(h.stove && h.dishwasher);
+  if (cat === 'drinkware') return !!(h.dishwasher && h.cupholder);
   if (cat === 'furniture') return !!(h.city && h.floor && h.assemble);
   return !!h.seenChecklist;
 };
@@ -134,9 +136,10 @@ const chips = (name, label, options, value) => `
 // Must-haves the buyer can add in one tap; anything else they can type.
 const SUGGEST = {
   furniture: ['Pet-friendly', 'Free returns', 'Arrives within 2 weeks', 'Comes with a warranty', 'Made in Canada'],
-  laundry: ['Pet-friendly', 'Free returns', 'Made in Canada'],
-  kitchen: ['Comes with a warranty', 'Free returns', 'Made in Canada'],
-  general: ['Free returns', 'Comes with a warranty', 'Arrives within 2 weeks'],
+  laundry: ['Free returns', 'Returnable once worn', 'Made in Canada'],
+  kitchen: ['Free returns', 'Returnable once opened', 'Made in Canada'],
+  drinkware: ['Free returns', 'Returnable once opened', 'Made in Canada'],
+  general: ['Free returns', 'Returnable once opened', 'Arrives within 2 weeks'],
 };
 const MAX_MINE = 6;
 
@@ -173,6 +176,10 @@ function askHome() {
     place =
       chips('stove', 'Stove', [['induction', 'Induction'], ['gas', 'Gas'], ['electric', 'Electric or glass']], h.stove) +
       chips('dishwasher', 'Dishwasher', [['yes', 'Yes'], ['no', 'No']], h.dishwasher);
+  } else if (category === 'drinkware') {
+    place =
+      chips('dishwasher', 'You’d put it in a dishwasher', [['yes', 'Yes'], ['no', 'No']], h.dishwasher) +
+      chips('cupholder', 'It goes in a car cup holder', [['yes', 'Yes'], ['no', 'No']], h.cupholder);
   } else if (category === 'furniture') {
     place = `
       <fieldset class="q"><legend>City</legend>
@@ -233,6 +240,7 @@ function askHome() {
     const d = Object.fromEntries(new FormData(form));
     if (category === 'laundry') Object.assign(state.home, { wash: d.wash, dry: d.dry });
     else if (category === 'kitchen') Object.assign(state.home, { stove: d.stove, dishwasher: d.dishwasher });
+    else if (category === 'drinkware') Object.assign(state.home, { dishwasher: d.dishwasher, cupholder: d.cupholder });
     else if (category === 'furniture') Object.assign(state.home, { city: d.city, region: CITIES.find(([c]) => c === d.city)?.[1] || 'BC', floor: Number(d.floor), elevator: d.floor !== '1' && d.elevator === '1', assemble: d.assemble });
     state.home.seenChecklist = true;
     saveHome(state.home);
@@ -246,7 +254,7 @@ async function runCheck() {
   const { category, product } = state.found;
   const seller = product.seller.name;
   $('#item2').innerHTML = itemRow(product);
-  const middle = { laundry: 'Reading the care label…', kitchen: 'Reading what it works with…', furniture: `Reading ${seller}’s delivery terms…`, general: `Reading ${seller}’s return terms…` }[category];
+  const middle = { laundry: 'Reading the care label…', kitchen: 'Reading what it works with…', furniture: `Reading ${seller}’s delivery terms…`, drinkware: `Reading the listing and ${seller}’s FAQ…`, general: `Reading ${seller}’s return terms…` }[category];
   const lines = ['Finding it in Shopify Catalog…', middle, `Pricing it at ${seller}’s checkout…`];
   const reading = $('#reading');
   const status = $('#statusText');
@@ -283,25 +291,47 @@ function contextLine() {
   const cat = state.report.category;
   if (cat === 'laundry') return `For your laundry: ${h.wash} wash, ${h.dry === 'tumble_low' ? 'dryer on low' : 'hang or lay flat'}.`;
   if (cat === 'kitchen') return `For your ${h.stove} stove${h.dishwasher === 'yes' ? ' and dishwasher' : ', no dishwasher'}.`;
+  if (cat === 'drinkware') return `${h.dishwasher === 'yes' ? 'Dishwasher' : 'Hand-washing'}${h.cupholder === 'yes' ? ', car cup holder' : ''}.`;
   if (cat === 'general') return '';
   const where = h.floor === 1 ? 'ground-floor place' : `${ordinal(h.floor)}-floor ${h.elevator ? 'place with an elevator' : 'walk-up'}`;
   return `For your ${where} in ${h.city}.`;
 }
 
+// How much each kind of source can be trusted, most first.
+const TIER = { ucp_checkout: [1, 'Live checkout'], ucp_ask: [2, 'Store assistant'], catalog: [2, 'Store listing'], merchant_faq: [2, 'Store FAQ'], seller_policy: [3, 'Store policy, hosted by Shopify'], catalog_inferred: [4, 'Shopify’s inferred spec'] };
+const tierOf = (e) => TIER[e.source.kind] || [5, 'Source'];
 function sources(f) {
   if (!f.evidence?.length) return '';
-  return `<details class="src"><summary>${SVG.small}${f.evidence.length > 1 ? `All sources (${f.evidence.length})` : 'Open the source'}</summary><ul>${f.evidence
-    .map((e) => `<li>${e.data ? `<div class="data">${esc(e.quote)}</div>` : `<q>${esc(e.quote)}</q>`}<span class="from">${esc(e.source.label)}${e.section ? `, under “${esc(e.section)}”` : ''}${e.source.url ? ` · <a href="${esc(e.source.url)}" target="_blank" rel="noopener">open</a>` : ''}</span></li>`)
-    .join('')}</ul></details>`;
+  const list = [...f.evidence].sort((a, b) => tierOf(a)[0] - tierOf(b)[0]);
+  const interp = f.basis === 'interpreted' ? `<li class="interp-src"><span class="tier">Forewise interpretation</span><span class="from">Read from the lines above. Not the store’s words.</span></li>` : '';
+  return `<details class="src"><summary>${SVG.small}${f.evidence.length > 1 ? `All sources (${f.evidence.length})` : 'Open the source'}</summary><ul>${list
+    .map((e) => `<li>${e.data ? `<div class="data">${esc(e.quote)}</div>` : `<q>${esc(e.quote)}</q>`}<span class="from"><span class="tier">${esc(tierOf(e)[1])}</span>${e.section ? `, under “${esc(e.section)}”` : ''}${e.source.url ? ` · <a href="${esc(e.source.url)}" target="_blank" rel="noopener">open</a>` : ''}</span></li>`)
+    .join('')}${interp}</ul></details>`;
 }
 
-const SAID_BY = { seller_policy: 'Store policy', catalog: 'Store’s listing', catalog_inferred: 'Shopify’s inferred spec', ucp_checkout: 'Store checkout', ucp_ask: 'Store assistant' };
+const SAID_BY = { seller_policy: 'Store policy', merchant_faq: 'Store FAQ', catalog: 'Store’s listing', catalog_inferred: 'Shopify’s inferred spec', ucp_checkout: 'Store checkout', ucp_ask: 'Store assistant' };
 // The first thing the store actually wrote, shown where the claim is, not behind a toggle.
 function saidHtml(f) {
   const e = f.evidence?.find((x) => !x.data) || f.evidence?.[0];
   if (!e) return '';
   const text = e.quote.length > 170 ? e.quote.slice(0, 167).replace(/\s+\S*$/, '') + '…' : e.quote;
   return `<p class="said"><span class="by">${esc(SAID_BY[e.source.kind] || 'Store')}</span>${e.data ? esc(text) : `<q>${esc(text)}</q>`}</p>`;
+}
+
+// How the answer was reached. An interpretation is labelled as Forewise's, never styled as a quote.
+const BASIS = {
+  store: ['b-store', 'Confirmed by the store'],
+  interpreted: ['b-interp', 'Interpreted from the store’s terms'],
+  inferred: ['b-inferred', 'Only Shopify’s inferred spec'],
+  missing: ['b-missing', 'Not stated · ask the store'],
+};
+function basisHtml(f) {
+  const b = BASIS[f.basis];
+  return b ? `<p class="basis ${b[0]}">${b[1]}</p>` : '';
+}
+function detailHtml(f) {
+  if (!f.detail) return '';
+  return f.basis === 'interpreted' ? `<p class="d interp"><span class="by">Forewise’s reading</span>${esc(f.detail)}</p>` : `<p class="d">${esc(f.detail)}</p>`;
 }
 
 function breakdown(f, currency) {
@@ -313,11 +343,18 @@ function answerBox(f) {
   const a = state.answers[f.id];
   if (!a) return '';
   const seller = state.report.product.seller;
-  if (a.error) return `<div class="answer"><p class="error">${esc(a.error)}</p></div>`;
-  if (!a.supported) return `<div class="answer"><p>${esc(seller.name)} doesn’t answer questions this way yet. Their <a href="${esc(seller.url)}" target="_blank" rel="noopener">store</a> lists contact details.</p></div>`;
-  const unsettled = /(doesn[’']t|does not) (specify|confirm|say|establish|state)|isn[’']t (specified|stated)|not (specified|provided|stated)|aren[’']t provided/i.test(a.answer);
+  if (a.error) return `<div class="answer"><p class="error">${esc(a.error)}</p>${contactHtml(f)}</div>`;
+  if (!a.supported) return `<div class="answer"><p>${esc(seller.name)} doesn’t answer questions this way yet.</p>${contactHtml(f)}</div>`;
+  const unsettled = /(doesn[’']t|does not) (specify|confirm|say|establish|state|have)|isn[’']t (specified|stated)|not (specified|provided|stated|available)|aren[’']t provided|no (specific )?information|contact (us|customer)/i.test(a.answer);
   const long = a.answer.length > 220;
-  return `<div class="answer"><span class="who">${esc(seller.name)}’s store assistant</span><p class="${long && !a.expanded ? 'clamp' : ''}">${esc(a.answer)}</p>${long && !a.expanded ? `<button class="textbtn" data-expand="${esc(f.id)}">Read all</button>` : ''}${unsettled ? `<p class="still">Still unclear. Worth a quick message to <a href="${esc(seller.url)}" target="_blank" rel="noopener">${esc(seller.name)}</a>.</p>` : ''}</div>`;
+  return `<div class="answer"><span class="who">${esc(seller.name)}’s store assistant</span><p class="${long && !a.expanded ? 'clamp' : ''}">${esc(a.answer)}</p>${long && !a.expanded ? `<button class="textbtn" data-expand="${esc(f.id)}">Read all</button>` : ''}${unsettled ? `<p class="still">Still unclear. The store itself can settle it.</p>${contactHtml(f)}` : ''}</div>`;
+}
+
+// Last rung: the store's own contact page, with the question copied so it needn't be retyped.
+function contactHtml(f) {
+  const r = state.report;
+  const where = r.support ? 'contact page' : 'store';
+  return `<div class="acts"><button class="btn secondary" data-contact="${esc(f.id)}">Copy question &amp; open ${esc(r.product.seller.name)}’s ${where}</button></div>${state.copied === f.id ? '<p class="copied" role="status">Question copied. Paste it into their form.</p>' : ''}`;
 }
 
 function actions(f) {
@@ -325,7 +362,7 @@ function actions(f) {
   const seller = state.report.product.seller.name;
   const asked = !!state.answers[f.id];
   return `<div class="acts">
-    ${f.ask && !asked ? `<button class="btn secondary" data-ask="${esc(f.id)}">Ask ${esc(seller)}</button>` : ''}
+    ${f.ask && !asked ? `<button class="btn secondary" data-ask="${esc(f.id)}">Ask ${esc(seller)}’s store assistant</button>` : ''}
     ${f.status === 'watch' ? `<button class="btn secondary" data-accept="${esc(f.id)}">${esc(f.exception || 'I’m fine with this')}</button>` : ''}
   </div>`;
 }
@@ -339,7 +376,7 @@ function leadHtml(f) {
   const currency = state.report.product.variant.price.currency;
   return `<section class="lead ${st}" data-id="${esc(f.id)}">
     <header>${icon(st, drawnClass(f))}<h3>${st === 'accepted' ? 'You’re okay with this, for this purchase' : esc(f.title)}</h3></header>
-    ${st === 'accepted' ? `<p class="d was">${esc(f.title)} Your usual answers stay the same.</p>` : f.detail ? `<p class="d">${esc(f.detail)}</p>` : ''}
+    ${st === 'accepted' ? `<p class="d was">${esc(f.title)} Your usual answers stay the same.</p>` : basisHtml(f) + detailHtml(f)}
     ${saidHtml(f)}
     <div class="rest">
       ${st === 'accepted' ? '' : breakdown(f, currency)}
@@ -363,7 +400,7 @@ function rowHtml(f) {
       <span class="rt"><span class="rl">${esc(label)}${f.mine || f.yours ? '<i>Yours</i>' : ''}</span><span class="rv">${esc(value.charAt(0).toUpperCase() + value.slice(1))}</span>${st === 'accepted' ? '<span class="fine-with">Fine for this purchase</span>' : ''}</span>
       ${SVG.chev}
     </button>
-    <div class="fold"><div><div class="body">${f.detail && st !== 'accepted' ? `<p class="d">${esc(f.detail)}</p>` : ''}${saidHtml(f)}${st === 'accepted' ? '' : breakdown(f, currency)}${sources(f)}${answerBox(f)}${actions(f)}</div></div></div>
+    <div class="fold"><div><div class="body">${st !== 'accepted' ? basisHtml(f) + detailHtml(f) : ''}${saidHtml(f)}${st === 'accepted' ? '' : breakdown(f, currency)}${sources(f)}${answerBox(f)}${actions(f)}</div></div></div>
   </div>`;
 }
 
@@ -375,13 +412,13 @@ function render({ enter = false } = {}) {
   const merged = new Set();
   for (const f of r.findings) {
     const twin = f.mine && store[SAME_AS[f.label.toLowerCase()]];
-    if (twin && twin.status === f.status) { twin.yours = f.label; merged.add(f); }
+    if (twin && twin.status === f.status && twin.evidence?.[0]?.quote === f.evidence?.[0]?.quote) { twin.yours = f.label; merged.add(f); }
   }
   r.findings = r.findings.filter((f) => !merged.has(f));
   // Pick the lead after merging, so a merged must-have hands its place to the store row it duplicated.
   for (const m of merged) if (m.lead) { const twin = store[SAME_AS[m.label.toLowerCase()]]; if (twin) twin.lead = true; }
   const lead = r.findings.find((f) => f.lead);
-  const TOPIC = ['getting_in', 'fit', 'wash', 'dry', 'stove', 'cleaning', 'if_wrong', 'assembly', 'discount', 'warranty'];
+  const TOPIC = ['getting_in', 'fit', 'wash', 'dry', 'stove', 'cleaning', 'dishwasher', 'leaks', 'cupholder', 'temp', 'parts', 'if_wrong', 'shipping', 'assembly', 'discount', 'warranty'];
   const byTopic = (a, b) => Number(!!b.mine) - Number(!!a.mine) || TOPIC.indexOf(a.id) - TOPIC.indexOf(b.id);
 
   // Sort every finding into what the buyer can rely on and what is theirs to decide.
@@ -505,6 +542,13 @@ $('#result').addEventListener('click', async (e) => {
       state.answers[f.id] = { error: err.message };
     }
     morph();
+  }
+  if (t.dataset.contact) {
+    const f = r.findings.find((x) => x.id === t.dataset.contact);
+    const q = (f.ask || f.label || f.topic).replace(/\s*\(about the [^)]*\)$/, '') + ` (${r.product.title.split('|')[0].trim()}, ${r.product.variant.url || ''})`;
+    try { await navigator.clipboard.writeText(q); state.copied = f.id; } catch { state.copied = null; }
+    window.open(r.support || r.product.seller.url, '_blank', 'noopener');
+    return keepScroll(render);
   }
   if (t.dataset.run) { $('#link').value = t.dataset.run; start(t.dataset.run, ''); }
 });

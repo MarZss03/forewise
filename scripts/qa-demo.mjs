@@ -13,6 +13,7 @@ export const DEMO = [
   ['Blackout curtain', 'https://www.bouclair.com/products/bryce-blackout-curtain-9406367m'],
   ['Washable rug', 'https://therugmarket.ca/products/velvet-crescent-washable-rug'],
   ['Sweater', 'https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740'],
+  ['Stanley tumbler', 'https://ca.stanley1913.com/products/quencher-protour-flip-straw-tumbler-40-oz-1-18-l?variant=45613105545268'],
   ['SKIMS tee', 'https://skims.com/products/fits-everybody-t-shirt-cocoa'],
   ['Cookware set', 'https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set'],
   ['Kettle', 'https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v'],
@@ -21,7 +22,7 @@ export const DEMO = [
 const home = {
   city: 'Vancouver', region: 'BC', floor: 3, elevator: false, assemble: 'no',
   wash: 'cold', dry: 'tumble_low', stove: 'induction', dishwasher: 'yes',
-  custom: ['Made in USA', 'Free returns', 'Comes with a warranty', 'Under 60 lbs'],
+  custom: ['Made in USA', 'Free returns', 'Comes with a warranty', 'Under 60 lbs', 'Can I return it after opening it?'],
 };
 
 for (const [name, url] of DEMO) {
