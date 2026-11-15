@@ -134,7 +134,7 @@ async function insights(url) {
     box.innerHTML = `<h4 class="grp">What shoppers check</h4><p class="m-note">No shopper checks on this product yet. Each one is counted here: the checklist they used, never who they are.</p>`;
     return;
   }
-  const bars = (list, total) => list.map((x) => `<li><span class="lbl">${esc(cap(x.label))}</span><span class="bar"><i style="width:${Math.max(6, Math.round((x.count / total) * 100))}%"></i></span><span class="n">${x.count}</span></li>`).join('');
+  const bars = (list, total) => list.map((x) => `<li><span class="lbl">${esc(cap(x.label))}</span><span class="mbar"><i style="width:${Math.max(6, Math.round((x.count / total) * 100))}%"></i></span><span class="n">${x.count}</span></li>`).join('');
   const habits = Object.entries(d.habits).filter(([k]) => HABIT_LABEL[k]).map(([k, list]) => `<li><span class="lbl">${HABIT_LABEL[k][0]}</span><span class="vals">${list.map((x) => `${esc(HABIT_LABEL[k][1][x.label] || x.label)} <b>${x.count}</b>`).join(' · ')}</span></li>`).join('');
   box.innerHTML = `
     <h4 class="grp">What shoppers check <span class="m-count">${d.checks} check${d.checks > 1 ? 's' : ''} since ${esc(since)}</span></h4>

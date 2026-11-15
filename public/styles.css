@@ -573,15 +573,15 @@ body[data-view='result'] .page, body[data-view='home'] .page { padding-top: clam
 .m-bars, .m-habits { list-style: none; margin: 6px 0 12px; padding: 0; display: grid; gap: 7px; }
 .m-bars li { display: grid; grid-template-columns: minmax(0, 1.3fr) 1fr 24px; gap: 10px; align-items: center; font-size: 13.5px; }
 .m-bars .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
-.m-bars .bar { height: 8px; border-radius: 99px; background: rgba(90, 58, 16, 0.08); overflow: hidden; }
-.m-bars .bar i { display: block; height: 100%; border-radius: inherit; background: var(--link); transform-origin: left; animation: grow 700ms var(--out) both; }
+.m-bars .mbar { display: block; height: 8px; border-radius: 99px; background: rgba(90, 58, 16, 0.08); overflow: hidden; }
+.m-bars .mbar i { display: block; height: 100%; border-radius: inherit; background: var(--link); transform-origin: left; animation: grow 700ms var(--out) both; }
 .m-bars.warn .bar i { background: #d08a1d; }
 .m-bars .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--subdued); font-size: 12.5px; }
 .m-habits li { display: grid; grid-template-columns: 120px 1fr; gap: 10px; font-size: 13.5px; }
 .m-habits .lbl { color: var(--subdued); }
 .m-habits b { font-weight: 600; color: var(--ink); }
 @keyframes grow { from { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { .m-bars .bar i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .m-bars .mbar i { animation: none; } }
 
 .how-list li:nth-child(4) { animation-delay: 590ms; }
 .how-list li:nth-child(4) svg * { animation-delay: 710ms; }
