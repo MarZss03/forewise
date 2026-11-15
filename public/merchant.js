@@ -89,7 +89,9 @@ async function run(url) {
 
 function render(r) {
   const p = r.product;
-  const gaps = r.findings.filter((f) => f.status === 'unknown');
+  // 'Shipping' already covers delivery time, so the probe's 'Arrives within 2 weeks' doesn't repeat it.
+  const shipGap = r.findings.some((f) => f.id === 'shipping' && f.status === 'unknown');
+  const gaps = r.findings.filter((f) => f.status === 'unknown' && !(shipGap && f.mine && /arrives within/i.test(f.label)));
   const conflicts = r.findings.filter((f) => CONFLICT[f.id] && f.status === 'watch');
   const clear = r.findings.filter((f) => f.status !== 'unknown' && !conflicts.includes(f));
   const label = (f) => (f.mine ? f.label : f.topic);

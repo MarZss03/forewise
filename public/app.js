@@ -412,7 +412,7 @@ function render({ enter = false } = {}) {
   const merged = new Set();
   for (const f of r.findings) {
     const twin = f.mine && store[SAME_AS[f.label.toLowerCase()]];
-    if (twin && twin.status === f.status && twin.evidence?.[0]?.quote === f.evidence?.[0]?.quote) { twin.yours = f.label; merged.add(f); }
+    if (twin && twin.status === f.status && twin.evidence?.some((e) => e.quote === f.evidence?.[0]?.quote)) { twin.yours = f.label; merged.add(f); }
   }
   r.findings = r.findings.filter((f) => !merged.has(f));
   // Pick the lead after merging, so a merged must-have hands its place to the store row it duplicated.
