@@ -112,6 +112,8 @@ const knowsHome = (cat) => {
   if (cat === 'laundry') return !!(h.wash && h.dry);
   if (cat === 'kitchen') return !!(h.stove && h.dishwasher);
   if (cat === 'drinkware') return !!(h.dishwasher && h.cupholder);
+  if (cat === 'toys') return !!h.forwho;
+  if (cat === 'beauty') return !!h.sensitive;
   if (cat === 'furniture') return !!(h.city && h.floor && h.assemble);
   return !!h.seenChecklist;
 };
@@ -139,6 +141,8 @@ const SUGGEST = {
   laundry: ['Free returns', 'Returnable once worn', 'Made in Canada'],
   kitchen: ['Free returns', 'Returnable once opened', 'Made in Canada'],
   drinkware: ['Free returns', 'Returnable once opened', 'Made in Canada'],
+  toys: ['Free returns', 'Arrives within 2 weeks', 'Made in Canada'],
+  beauty: ['Free returns', 'Fragrance-free', 'Cruelty-free'],
   general: ['Free returns', 'Returnable once opened', 'Arrives within 2 weeks'],
 };
 const MAX_MINE = 6;
@@ -180,6 +184,10 @@ function askHome() {
     place =
       chips('dishwasher', 'You’d put it in a dishwasher', [['yes', 'Yes'], ['no', 'No']], h.dishwasher) +
       chips('cupholder', 'It goes in a car cup holder', [['yes', 'Yes'], ['no', 'No']], h.cupholder);
+  } else if (category === 'toys') {
+    place = chips('forwho', 'It’s for', [['child', 'A child'], ['collector', 'A collector']], h.forwho);
+  } else if (category === 'beauty') {
+    place = chips('sensitive', 'Sensitive skin or allergies', [['yes', 'Yes'], ['no', 'No']], h.sensitive);
   } else if (category === 'furniture') {
     place = `
       <fieldset class="q"><legend>City</legend>
@@ -241,6 +249,8 @@ function askHome() {
     if (category === 'laundry') Object.assign(state.home, { wash: d.wash, dry: d.dry });
     else if (category === 'kitchen') Object.assign(state.home, { stove: d.stove, dishwasher: d.dishwasher });
     else if (category === 'drinkware') Object.assign(state.home, { dishwasher: d.dishwasher, cupholder: d.cupholder });
+    else if (category === 'toys') Object.assign(state.home, { forwho: d.forwho });
+    else if (category === 'beauty') Object.assign(state.home, { sensitive: d.sensitive });
     else if (category === 'furniture') Object.assign(state.home, { city: d.city, region: CITIES.find(([c]) => c === d.city)?.[1] || 'BC', floor: Number(d.floor), elevator: d.floor !== '1' && d.elevator === '1', assemble: d.assemble });
     state.home.seenChecklist = true;
     saveHome(state.home);
@@ -254,7 +264,7 @@ async function runCheck() {
   const { category, product } = state.found;
   const seller = product.seller.name;
   $('#item2').innerHTML = itemRow(product);
-  const middle = { laundry: 'Reading the care label…', kitchen: 'Reading what it works with…', furniture: `Reading ${seller}’s delivery terms…`, drinkware: `Reading the listing and ${seller}’s FAQ…`, general: `Reading ${seller}’s return terms…` }[category];
+  const middle = { laundry: 'Reading the care label…', kitchen: 'Reading what it works with…', furniture: `Reading ${seller}’s delivery terms…`, drinkware: `Reading the listing and ${seller}’s FAQ…`, toys: `Reading the box details and ${seller}’s return terms…`, beauty: `Reading the shade, ingredients and ${seller}’s return terms…`, general: `Reading ${seller}’s return terms…` }[category];
   const lines = ['Finding it in Shopify Catalog…', middle, `Pricing it at ${seller}’s checkout…`];
   const reading = $('#reading');
   const status = $('#statusText');
@@ -292,13 +302,15 @@ function contextLine() {
   if (cat === 'laundry') return `For your laundry: ${h.wash} wash, ${h.dry === 'tumble_low' ? 'dryer on low' : 'hang or lay flat'}.`;
   if (cat === 'kitchen') return `For your ${h.stove} stove${h.dishwasher === 'yes' ? ' and dishwasher' : ', no dishwasher'}.`;
   if (cat === 'drinkware') return `${h.dishwasher === 'yes' ? 'Dishwasher' : 'Hand-washing'}${h.cupholder === 'yes' ? ', car cup holder' : ''}.`;
+  if (cat === 'toys') return h.forwho === 'collector' ? 'For a collector.' : 'For a child.';
+  if (cat === 'beauty') return h.sensitive === 'yes' ? 'Sensitive skin or allergies.' : '';
   if (cat === 'general') return '';
   const where = h.floor === 1 ? 'ground-floor place' : `${ordinal(h.floor)}-floor ${h.elevator ? 'place with an elevator' : 'walk-up'}`;
   return `For your ${where} in ${h.city}.`;
 }
 
 // How much each kind of source can be trusted, most first.
-const TIER = { ucp_checkout: [1, 'Live checkout'], ucp_ask: [2, 'Store assistant'], catalog: [2, 'Store listing'], merchant_faq: [2, 'Store FAQ'], seller_policy: [3, 'Store policy, hosted by Shopify'], catalog_inferred: [4, 'Shopify’s inferred spec'] };
+const TIER = { ucp_checkout: [1, 'Live checkout'], ucp_ask: [2, 'Store assistant'], catalog: [2, 'Store listing'], merchant_faq: [2, 'Store FAQ'], merchant_page: [2, 'Store returns page'], seller_policy: [3, 'Store policy, hosted by Shopify'], catalog_inferred: [4, 'Shopify’s inferred spec'] };
 const tierOf = (e) => TIER[e.source.kind] || [5, 'Source'];
 function sources(f) {
   if (!f.evidence?.length) return '';
@@ -309,7 +321,7 @@ function sources(f) {
     .join('')}${interp}</ul></details>`;
 }
 
-const SAID_BY = { seller_policy: 'Store policy', merchant_faq: 'Store FAQ', catalog: 'Store’s listing', catalog_inferred: 'Shopify’s inferred spec', ucp_checkout: 'Store checkout', ucp_ask: 'Store assistant' };
+const SAID_BY = { seller_policy: 'Store policy', merchant_faq: 'Store FAQ', merchant_page: 'Store returns page', catalog: 'Store’s listing', catalog_inferred: 'Shopify’s inferred spec', ucp_checkout: 'Store checkout', ucp_ask: 'Store assistant' };
 // The first thing the store actually wrote, shown where the claim is, not behind a toggle.
 function saidHtml(f) {
   const e = f.evidence?.find((x) => !x.data) || f.evidence?.[0];
@@ -418,7 +430,7 @@ function render({ enter = false } = {}) {
   // Pick the lead after merging, so a merged must-have hands its place to the store row it duplicated.
   for (const m of merged) if (m.lead) { const twin = store[SAME_AS[m.label.toLowerCase()]]; if (twin) twin.lead = true; }
   const lead = r.findings.find((f) => f.lead);
-  const TOPIC = ['getting_in', 'fit', 'wash', 'dry', 'stove', 'cleaning', 'dishwasher', 'leaks', 'cupholder', 'temp', 'parts', 'if_wrong', 'shipping', 'assembly', 'discount', 'warranty'];
+  const TOPIC = ['getting_in', 'fit', 'wash', 'dry', 'stove', 'cleaning', 'dishwasher', 'leaks', 'cupholder', 'temp', 'parts', 'age', 'collector', 'batteries', 'stand', 'small_parts', 'shade', 'ethics', 'ingredients', 'fragrance', 'if_wrong', 'opened', 'shipping', 'assembly', 'discount', 'warranty'];
   const byTopic = (a, b) => Number(!!b.mine) - Number(!!a.mine) || TOPIC.indexOf(a.id) - TOPIC.indexOf(b.id);
 
   // Sort every finding into what the buyer can rely on and what is theirs to decide.
@@ -444,7 +456,8 @@ function render({ enter = false } = {}) {
     ? { cls: 'fit', title: 'Works for you', sub: `Nothing in ${p.seller.name}’s terms gets in the way.` }
     : !open
       ? { cls: 'fit', title: 'Looks like a fit', sub: `${notStated.length} detail${notStated.length > 1 ? 's' : ''} the store doesn’t state.` }
-      : confirmed.length > open
+      // A serious issue (no returns, a final-sale risk) never reads as "mostly a fit".
+      : confirmed.length > open && !toDecide.some((f) => f.severity === 'high')
         ? { cls: 'mostly', title: `Mostly a fit · review ${open}`, sub: `${confirmed.length} confirmed for you, ${open} for you to decide.` }
         : { cls: 'review', title: `Review ${open} thing${open > 1 ? 's' : ''} before buying`, sub: confirmed.length ? `${confirmed.length} already confirmed for you.` : 'The store’s terms raise these for your home.' };
   const tally = [
@@ -536,7 +549,7 @@ $('#result').addEventListener('click', async (e) => {
       state.answers[f.id] = await api('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sellerUrl: r.product.seller.url, question: f.ask, ids: [r.product.variant.id], home: state.home }),
+        body: JSON.stringify({ sellerUrl: r.product.seller.url, question: f.ask, ids: [r.product.variant.id], home: state.home, product: r.product.variant.url, topic: f.mine ? f.label : f.topic }),
       });
     } catch (err) {
       state.answers[f.id] = { error: err.message };

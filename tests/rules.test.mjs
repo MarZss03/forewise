@@ -313,3 +313,53 @@ test('shipping: an appointment call 1–2 days before delivery is not a delivery
 test('shipping: "ship orders within 1-2 business days" is dispatch, not delivery', () => {
   assert.equal(mine(['Arrives within 2 weeks'], { ship: 'We strive to ship orders within 1-2 business days of placement.' })[0].status, 'unknown');
 });
+
+// ---- merchant insights ----
+import { productKey } from '../lib/insights.mjs';
+test('insights: one key per product page, whatever variant or tracking the link carries', () => {
+  assert.equal(productKey('https://www.skims.com/products/Fits-Everybody-T-Shirt-Cocoa?variant=1&utm_source=x'), 'skims.com/fits-everybody-t-shirt-cocoa');
+  assert.equal(productKey('https://ca.stanley1913.com/collections/x/products/quencher?variant=2'), 'ca.stanley1913.com/quencher');
+  assert.equal(productKey('https://shop.test/pages/faq'), null);
+});
+
+// ---- toys, beauty and no-returns stores (Mattel, Kylie Cosmetics, Gymshark; 2026-11-15) ----
+import { checkToys, checkBeauty } from '../lib/rules/goods.mjs';
+test('returns: "all sales are final… we do not accept returns" (with a non-breaking space) is no returns', () => {
+  const a = run({ refund: 'all sales are final,\u00a0non-cancellable and non-refundable. we do not accept returns of products.\nyou are entitled to a refund in the event that the product arrives damaged.' });
+  assert.equal(a.if_wrong.status, 'watch');
+  assert.match(a.if_wrong.title, /No returns/);
+  assert.match(a.if_wrong.detail, /arrives damaged/);
+});
+test('returns: "sale items are final" is not a no-returns store', () => {
+  const a = run({ refund: 'You may return items within 30 days of delivery.\nAll sale items are final.' });
+  assert.doesNotMatch(a.if_wrong.title, /No returns/);
+});
+test('intent: "in their original condition" is "only if still like new", not a flat no', () => {
+  const [f] = mineFaq(['Can I return it after opening it?'], { refund: 'You may return the items in their original condition within 30 days of delivery.' });
+  assert.match(f.title, /Only if it’s still like new/);
+});
+test('intent: "in the condition received and in the complete original box" rules out an opened box', () => {
+  const [f] = mineFaq(['Can I return it after opening it?'], { faq: 'Returns\nYou may return your selection within 30 days of receipt.\nYour item(s) must be in the condition received and in the complete original box and/or packaging.' });
+  assert.match(f.title, /Likely no/);
+});
+test('toys: a light-up doll with no battery line gets the battery question; "cannot stand alone" is a heads-up', () => {
+  const a = Object.fromEntries(checkToys({ product: { title: 'Holiday Doll', descriptionText: 'She wears a sweater with a light up star. Barbie doll cannot stand alone.', metadata: { tech_specs: ['Recommended Age Group: 6 years or older', 'Doll Type: Fashion, Collectible'] } }, variant: { url: 'https://x' }, home: { forwho: 'child' } }).map((x) => [x.id, x]));
+  assert.equal(a.batteries.status, 'unknown');
+  assert.equal(a.stand.status, 'watch');
+  assert.match(a.age.title, /Ages 6\+/);
+  assert.equal(a.collector.status, 'watch');
+});
+test('beauty: shade and vegan come from the spec, labelled as Shopify’s', () => {
+  const a = Object.fromEntries(checkBeauty({ product: { title: 'Matte Lip Kit', descriptionText: 'matte liquid lipstick and lip liner duo', metadata: { tech_specs: ['Lipstick shade: Candy K (Pink, Brown)', 'Vegan: Yes'] } }, variant: { url: 'https://x' }, home: { sensitive: 'no' } }).map((x) => [x.id, x]));
+  assert.match(a.shade.title, /Candy K .*Shopify/);
+  assert.equal(a.ethics.basis, 'inferred');
+  assert.equal(a.ingredients.status, 'unknown');
+});
+test('intent: a store with no returns answers "after opening?" with no', () => {
+  const [f] = mineFaq(['Can I return it after opening it?'], { refund: 'all sales are final, non-cancellable and non-refundable. we do not accept returns of products.' });
+  assert.match(f.title, /No, all sales are final/);
+});
+test('free returns: "all sales are final" says why', () => {
+  const [f] = mineFaq(['Free returns'], { refund: 'all sales are final, non-cancellable and non-refundable.' });
+  assert.match(f.title, /no, all sales are final/);
+});

@@ -17,6 +17,9 @@ const STORES = [
   ["Eight Ounce Coffee · electric kettle", "https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v"],
   ["CHANGE · knit sweater", "https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740"],
   ["Stanley 1913 · insulated tumbler", "https://ca.stanley1913.com/products/quencher-protour-flip-straw-tumbler-40-oz-1-18-l?variant=45613105545268"],
+  ["Gymshark · seamless leggings", "https://ca.checkout.gymshark.com/products/gymshark-vital-seamless-leggings-black-marl-aw24?variant=39656266957003"],
+  ["Kylie Cosmetics · matte lip kit", "https://kyliecosmetics.com/products/matte-lip-kit?variant=43927622746354"],
+  ["Mattel Creations · holiday Barbie doll", "https://creations.mattel.com/products/barbie-holiday-sweater-doll-with-long-blonde-hair-jml09?variant=48819626475725"],
   ["SKIMS · fitted t-shirt", "https://skims.com/products/fits-everybody-t-shirt-cocoa"],
 ];
 
@@ -43,6 +46,11 @@ const FIX = {
   temp: 'How long it keeps drinks cold and hot.',
   parts: 'Whether replacement lids and straws are sold.',
   shipping: 'What shipping costs and how long it takes.',
+  age: 'The age range it’s made for.',
+  batteries: 'Whether it needs batteries, and whether they’re included.',
+  ingredients: 'The full ingredient list.',
+  fragrance: 'Whether it contains fragrance.',
+  opened: 'Whether it can be returned once opened.',
   warranty: 'Whether there is a warranty, how long, and what it covers.',
 };
 const FIX_MINE = {
@@ -73,13 +81,14 @@ async function run(url) {
   const out = $('#mOut');
   $('#mError').hidden = true;
   out.innerHTML = '<p class="status"><span class="spin" aria-hidden="true"></span>Reading your listing, policies and checkout…</p>';
-  const q = new URLSearchParams({ url, ...PROBE });
+  const q = new URLSearchParams({ url, ...PROBE, probe: '1' });
   for (const c of COMMON) q.append('c', c);
   try {
     const res = await fetch('/api/check?' + q);
     const r = await res.json();
     if (!res.ok) throw new Error(r.error || 'Could not check this link.');
     render(r);
+    insights(url);
   } catch (e) {
     out.innerHTML = '';
     $('#mError').textContent = e.message;
@@ -103,4 +112,35 @@ function render(r) {
     ${conflicts.length ? `<p class="m-sub">Where your own terms conflict</p><ul class="m-list conflict">${conflicts.map((f) => `<li><span class="ic watch" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.6v5.2"/><path d="M8 11.9v.2"/></svg></span><div><strong>${esc(f.title)}</strong><span>${esc(CONFLICT[f.id])}</span></div></li>`).join('')}</ul>` : ''}
     ${clear.length ? `<p class="m-sub">Already clear to shoppers</p><ul class="m-list clear">${clear.map((f) => `<li><span class="ic ok" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.6 11.3 12.5 4.8"/></svg></span><div><strong>${esc(label(f))}</strong><span>${esc(cap(f.title.replace(/^[^:]+: /, '')))}</span></div></li>`).join('')}</ul>` : ''}
     <p class="m-note">Checked against a typical shopper for this kind of product${r.category === 'furniture' ? ' (a third floor, no elevator)' : ''}, with three common must-haves: ${COMMON.join(', ').toLowerCase()}.</p>`;
+}
+
+// What real shoppers checked on this product: their habits, their own must-haves,
+// where your page left them without an answer, and what they asked your store.
+// Counted anonymously, per product, by the shopper side of Forewise.
+const HABIT_LABEL = {
+  wash: ['Wash', { cold: 'cold', warm: 'warm' }], dry: ['Dry', { tumble_low: 'dryer, low', hang: 'hang or flat' }],
+  stove: ['Stove', {}], dishwasher: ['Dishwasher', { yes: 'uses one', no: 'doesn’t' }], cupholder: ['Car cup holder', { yes: 'yes', no: 'no' }],
+  forwho: ['Bought for', { child: 'a child', collector: 'a collector' }], sensitive: ['Sensitive skin', { yes: 'yes', no: 'no' }],
+  floor: ['Floor', {}], elevator: ['Elevator', { yes: 'yes', no: 'no' }], assemble: ['Assembles it', { yes: 'happy to', no: 'rather not' }],
+};
+async function insights(url) {
+  const box = document.createElement('section');
+  box.className = 'm-insights';
+  $('#mOut').append(box);
+  let d;
+  try { d = await (await fetch('/api/insights?' + new URLSearchParams({ url }))).json(); } catch { return box.remove(); }
+  const since = new Date(d.since).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+  if (!d.checks) {
+    box.innerHTML = `<h4 class="grp">What shoppers check</h4><p class="m-note">No shopper checks on this product yet. Each one is counted here: the checklist they used, never who they are.</p>`;
+    return;
+  }
+  const bars = (list, total) => list.map((x) => `<li><span class="lbl">${esc(cap(x.label))}</span><span class="bar"><i style="width:${Math.max(6, Math.round((x.count / total) * 100))}%"></i></span><span class="n">${x.count}</span></li>`).join('');
+  const habits = Object.entries(d.habits).filter(([k]) => HABIT_LABEL[k]).map(([k, list]) => `<li><span class="lbl">${HABIT_LABEL[k][0]}</span><span class="vals">${list.map((x) => `${esc(HABIT_LABEL[k][1][x.label] || x.label)} <b>${x.count}</b>`).join(' · ')}</span></li>`).join('');
+  box.innerHTML = `
+    <h4 class="grp">What shoppers check <span class="m-count">${d.checks} check${d.checks > 1 ? 's' : ''} since ${esc(since)}</span></h4>
+    ${d.mustHaves.length ? `<p class="m-sub">Their own must-haves</p><ul class="m-bars">${bars(d.mustHaves, d.checks)}</ul>` : ''}
+    ${d.unanswered.length ? `<p class="m-sub">Must-haves your page couldn’t answer</p><ul class="m-bars warn">${bars(d.unanswered, d.checks)}</ul>` : ''}
+    ${d.asked.length ? `<p class="m-sub">Questions sent to your store assistant</p><ul class="m-bars">${bars(d.asked, d.checks)}</ul>` : ''}
+    ${habits ? `<p class="m-sub">How they use it</p><ul class="m-habits">${habits}</ul>` : ''}
+    <p class="m-note">Counted anonymously from shopper checks on Forewise: the checklist, never who ran it.</p>`;
 }

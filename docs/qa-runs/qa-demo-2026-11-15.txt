@@ -154,13 +154,70 @@
   [ok] Shipping: Arrives in up to 10 days; cost shown at checkout
         “UPS Ground – delivered in 5-7 business days.”
   [unknown] Yours · Your checklist: Made in USA: not stated
-  [LEAD watch] Yours · Your checklist: Free returns: not fully, refund minus shipping fees
-        “We accept returns of items purchased from the Stanley 1913 website within (30) days for a refund minus any shipping fees.”
+  [LEAD watch] Yours · Your checklist: Free returns: not fully
+        “You can make changes before completing checkout, however, all sales are final once your order has been confirmed.”
   [ok] Yours · Your checklist: Comes with a warranty: yes
         “The warranty on our drinkware and food containers (not including lids, seals and straws) will last the life of the product.”
   [unknown] Yours · Your checklist: Under 60 lbs: not stated
   [watch] Yours · Your checklist: Can I return it after opening it?: Likely no
         “Returned item(s) must be unused, undamaged, and returned in its original packaging.”
+
+=== Gymshark leggings: Gymshark Vital Tall Leggings - Black Marl · Gymshark CA · laundry
+  [ok] Washing: Cold machine wash works
+        “• Machine wash cold with the same or similar colours”
+  [unknown] Drying: Drying isn’t specified
+  [unknown] Fit: Fit isn’t described
+  [ok] Returns: 30-day returns
+        “If you are not completely satisfied with your purchase, you may return the item (s) you purchased in their original condition within 30 days of delive”
+  [ok] Price: CA$63.28 at checkout, estimated tax included
+        “Subtotal: CA$56.00 · Tax: CA$7.28 · Total: CA$63.28”
+  [unknown] Shipping: Cost and time not stated
+  [unknown] Yours · Your checklist: Made in USA: not stated
+  [ok] Yours · Your checklist: Free returns: yes
+        “The following countries are currently eligible for free returns; United Kingdom, USA, Canada, France, Germany, Austria, Australia, New Zealand, Irelan”
+  [unknown] Yours · Your checklist: Comes with a warranty: not stated
+  [unknown] Yours · Your checklist: Under 60 lbs: not stated
+  [LEAD watch] Yours · Your checklist: Can I return it after opening it?: Only if it’s still like new
+        “If you are not completely satisfied with your purchase, you may return the item (s) you purchased in their original condition within 30 days of delive”
+
+=== Kylie lip kit: Matte Lip Kit · Kylie Cosmetics · beauty
+  [ok] Shade: Candy K (Pink, Brown), per Shopify’s spec
+        “Lipstick shade: Candy K (Pink, Brown)”
+  [ok] Vegan: Vegan, per Shopify’s spec
+        “Vegan: Yes”
+  [unknown] Ingredients: Ingredient list not on the listing
+  [LEAD watch] Returns: No returns: all sales are final
+        “all sales are final, non-cancellable and non-refundable, except as specified under section 16 and this section 17. we do not accept returns of product”
+  [ok] Price: CA$52.00 at checkout, estimated tax included
+        “Subtotal: CA$52.00 · Total: CA$52.00”
+  [unknown] Shipping: Cost and time not stated
+  [unknown] Yours · Your checklist: Made in USA: not stated
+  [watch] Yours · Your checklist: Free returns: no
+        “all sales are final, non-cancellable and non-refundable, except as specified under section 16 and this section 17. we do not accept returns of product”
+  [unknown] Yours · Your checklist: Comes with a warranty: not stated
+  [unknown] Yours · Your checklist: Under 60 lbs: not stated
+  [unknown] Yours · Your checklist: Can I return it after opening it?: not stated
+
+=== Barbie doll: Barbie Holiday Sweater Doll with Long Blonde Hair · Mattel Creations · toys
+  [ok] Age: Ages 6+, per Shopify’s spec
+        “Recommended Age Group: 6 years or older”
+  [watch] Who it’s for: Made as a collectible, per Shopify’s spec
+        “Doll Type: Fashion, Collectible”
+  [unknown] Batteries: It lights up or makes sound; batteries not mentioned
+        “Barbie Holiday Sweater doll wears a knitted Christmas tree sweater with a light up star atop the tree!”
+  [watch] Display: Can’t stand on its own
+        “Barbie doll cannot stand alone.”
+  [ok] Returns: 30-day returns
+        “If for any reason you don't, you may return your selection with original proof of purchase for a refund (minus shipping and processing) or exchange (w”
+  [ok] Price: CA$47.00 at checkout, estimated tax included
+        “Subtotal: CA$47.00 · Total: CA$47.00”
+  [unknown] Shipping: Cost and time not stated
+  [unknown] Yours · Your checklist: Made in USA: not stated
+  [LEAD watch] Yours · Your checklist: Free returns: no, refund minus shipping fees
+        “If for any reason you don't, you may return your selection with original proof of purchase for a refund (minus shipping and processing) or exchange (w”
+  [unknown] Yours · Your checklist: Comes with a warranty: not stated
+  [unknown] Yours · Your checklist: Under 60 lbs: not stated
+  [unknown] Yours · Your checklist: Can I return it after opening it?: not stated
 
 === SKIMS tee: FITS EVERYBODY T-SHIRT | COCOA · SKIMS · laundry
   [ok] Washing: Machine washable, temperature not stated

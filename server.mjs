@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { check, ask, alternatives, resolve, categoryOf, trimProduct } from './lib/forewise.mjs';
+import { recordCheck, recordAsk, insightsFor } from './lib/insights.mjs';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), 'public');
 const PORT = Number(process.env.PORT || 5180);
@@ -30,6 +31,8 @@ function readHome(q) {
     stove: ['induction', 'gas', 'electric'].includes(q.get('stove')) ? q.get('stove') : 'electric',
     dishwasher: q.get('dishwasher') === 'no' ? 'no' : 'yes',
     cupholder: q.get('cupholder') === 'no' ? 'no' : 'yes',
+    sensitive: q.get('sensitive') === 'yes' ? 'yes' : 'no',
+    forwho: q.get('forwho') === 'collector' ? 'collector' : 'child',
     custom: q.getAll('c').map((s) => s.trim().slice(0, 60)).filter(Boolean).slice(0, 6),
     dry: q.get('dry') === 'hang' ? 'hang' : 'tumble_low',
   };
@@ -54,7 +57,10 @@ const server = createServer(async (req, res) => {
       if (!input || !/^https?:\/\/|^gid:\/\/shopify\//.test(input)) return send(res, 400, { error: 'Paste a product link that starts with https://' });
       const home = readHome(url.searchParams);
       const key = `check:${input}:${JSON.stringify(home)}`;
-      return send(res, 200, await cached(key, 10 * 60_000, () => check(input, home)));
+      const report = await cached(key, 10 * 60_000, () => check(input, home));
+      // Shopper checks feed the merchant's insights; the merchant page's own probe doesn't.
+      if (url.searchParams.get('probe') !== '1') recordCheck(report, home, input);
+      return send(res, 200, report);
     }
     if (url.pathname === '/api/resolve') {
       const input = url.searchParams.get('url')?.trim();
@@ -75,10 +81,16 @@ const server = createServer(async (req, res) => {
       return send(res, 200, { items: await cached(key, 30 * 60_000, () => alternatives(id, home, url.searchParams.get('exclude'), hint)) });
     }
     if (url.pathname === '/api/ask' && req.method === 'POST') {
-      const { sellerUrl, question, ids, home } = await body(req);
+      const { sellerUrl, question, ids, home, product, topic } = await body(req);
+      if (product && topic) recordAsk(product, String(topic));
       if (!/^https:\/\//.test(sellerUrl || '') || !question || question.length > 600) return send(res, 400, { error: 'Bad question' });
       const key = `ask:${sellerUrl}:${question}`;
       return send(res, 200, await cached(key, 30 * 60_000, () => ask(sellerUrl, question, (ids || []).slice(0, 10), home || {})));
+    }
+    if (url.pathname === '/api/insights') {
+      const link = url.searchParams.get('url')?.trim();
+      if (!link || !/^https?:\/\//.test(link)) return send(res, 400, { error: 'Missing product link' });
+      return send(res, 200, await insightsFor(link));
     }
     if (url.pathname === '/api/health') return send(res, 200, { ok: true });
 
