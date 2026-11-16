@@ -106,6 +106,6 @@ Not done: one shared single-page shell for both modes. The prerender plus View T
 - **Returns pages.** A refund policy that only links to the store's own returns page is followed and quoted as "Store returns page" (Mattel Creations).
 
 **If this became a product** (not built):
-- An *"others are asking"* section: common questions with answers from the store or other buyers, to surface what a shopper wouldn't think to ask.
+- An *"others are asking"* section: the questions this product's shoppers ask most, answered by the merchant itself or by people who bought it (never by other stores), to surface what a shopper wouldn't think to ask.
 - The best checklist for any Shopify product link: an analysis API learns from the must-haves shoppers type themselves. Answers still come with their sources.
 - Sign-in: province, preferences and personal situation remembered, so the checklist starts filled in.
