@@ -100,9 +100,10 @@ function render(r) {
   const p = r.product;
   // 'Shipping' already covers delivery time, so the probe's 'Arrives within 2 weeks' doesn't repeat it.
   const shipGap = r.findings.some((f) => f.id === 'shipping' && f.status === 'unknown');
-  const gaps = r.findings.filter((f) => f.status === 'unknown' && !(shipGap && f.mine && /arrives within/i.test(f.label)));
+  // A line only Shopify inferred is a gap too: shoppers can't see the store say it.
+  const gaps = r.findings.filter((f) => (f.status === 'unknown' || f.basis === 'inferred') && !(shipGap && f.mine && /arrives within/i.test(f.label)));
   const conflicts = r.findings.filter((f) => CONFLICT[f.id] && f.status === 'watch');
-  const clear = r.findings.filter((f) => f.status !== 'unknown' && !conflicts.includes(f));
+  const clear = r.findings.filter((f) => f.status !== 'unknown' && f.basis !== 'inferred' && !conflicts.includes(f));
   const label = (f) => (f.mine ? f.label : f.topic);
   $('#mOut').innerHTML = `
     <div class="item m-item">${p.image ? `<img src="${esc(p.image)}" alt="" width="52" height="52" />` : '<div class="ph"></div>'}

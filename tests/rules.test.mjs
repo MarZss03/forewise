@@ -363,3 +363,16 @@ test('free returns: "all sales are final" says why', () => {
   const [f] = mineFaq(['Free returns'], { refund: 'all sales are final, non-cancellable and non-refundable.' });
   assert.match(f.title, /no, all sales are final/);
 });
+
+// ---- a yes only Shopify inferred is the shopper's to decide ----
+import { inferredToDecide } from '../lib/forewise.mjs';
+test('inferred: "Machine washable" from Shopify’s inferred spec alone is to decide, not confirmed', () => {
+  const [f, g] = inferredToDecide([
+    { id: 'wash', topic: 'Washing', status: 'ok', basis: 'inferred', title: 'Machine washable, temperature not stated', evidence: [{ quote: 'Care Instructions: Machine washable', source: { kind: 'catalog_inferred' } }] },
+    { id: 'fit', topic: 'Fit', status: 'ok', basis: 'store', title: 'Fits true to size', evidence: [{ quote: 'Fits true to size.', source: { kind: 'catalog' } }] },
+  ], 'FITS EVERYBODY T-SHIRT | COCOA');
+  assert.equal(f.status, 'watch');
+  assert.match(f.detail, /Only Shopify’s inferred spec/);
+  assert.ok(f.ask);
+  assert.equal(g.status, 'ok');
+});
