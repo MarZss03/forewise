@@ -47,7 +47,7 @@ Then open http://localhost:5180 and pick one of 15 live products under **Try a r
 npm test
 ```
 
-58 regression tests, most taken from a real listing that once produced a wrong answer.
+58 regression tests, covering the rules, the intent layer and cases from real listings that once produced a wrong answer.
 
 ```bash
 node scripts/qa.mjs 5 "loveseat,bookshelf"
