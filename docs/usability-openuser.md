@@ -1,3 +1,5 @@
+> **History:** written for an earlier version of Forewise (November 2026) and kept as a record. It may not match the current app; see the README.
+
 # Forewise usability check with OpenUser AI shoppers
 
 Date: 2026-11-14. Tool: [OpenUser](https://github.com/manalkaff/openuser) 0.1.1, local daemon. OpenUser project `prj_UpaYm_Q1xyr3`.

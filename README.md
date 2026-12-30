@@ -93,3 +93,7 @@ The UCP agent profiles default to Shopify's published example profiles, which ar
 - Star ratings come from Catalog when a product has them. There is no review text: Catalog doesn't provide it, and Forewise won't invent it.
 - The usability evidence is small: three simulated-shopper runs and five people who tried it. All five said it made them more confident deciding; that's an early signal, not proof.
 - Checkout sessions are created without personal data. Delivery fees appear on the merchant's checkout.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

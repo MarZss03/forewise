@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Forewise</title>
-  <meta name="description" content="Check any product against how you live before you buy. Every finding shows its source: the seller, Shopify Catalog, the live checkout, or a labelled Forewise interpretation. Built on Shopify Catalog and UCP." />
+  <meta name="description" content="Check what you found online against how you live, before you pay. Every answer cites its source." />
   <meta name="theme-color" content="#f5efe6" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,24 +28,19 @@
     </header>
     <aside class="pitch">
       <h1 class="display"><span class="ln"><span>Hindsight,</span></span> <span class="ln"><span>before you&nbsp;buy.</span></span></h1>
-      <p class="lede">You found it in a post, a chat, an AI answer. Forewise checks it against how you live (your space, your habits, your must-haves) before you pay.</p>
-      <p class="proof"><strong>No guesswork. Evidence attached.</strong> Every finding shows whether it comes from the seller, Shopify Catalog, the live checkout, or a Forewise interpretation.</p>
+      <p class="lede">Check what you found online against how you live, before you pay.</p>
       <ul class="how-list">
         <li>
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.25"/><path d="m13 13 3.5 3.5"/></svg>
-          <span>Finds the exact item and seller in <strong>Shopify Catalog</strong></span>
+          <span>Finds it in <strong>Shopify Catalog</strong></span>
         </li>
         <li>
           <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="2"/><path d="M3 8.5h14"/></svg>
-          <span>Prices it at the store’s own checkout, over <strong>UCP</strong></span>
+          <span>Prices it at the store’s checkout over <strong>UCP</strong></span>
         </li>
         <li>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6.5h10M5 10h10M5 13.5h6"/></svg>
-          <span>Picks out the lines that matter in the store’s terms, and says “not stated” when there are none</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M8.3 8.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1v.3M10 13.4v.1"/></svg>
-          <span>Raises the questions you wouldn’t think to ask, like returning it once opened, shipping, or a warranty</span>
+          <span>Cites a source for every answer, or says “not stated”</span>
         </li>
       </ul>
       <p class="credit"><span>Built by <strong>Sanshi Zhang</strong> · first made for a Shopify APM take-home</span><span>Live data via <a href="https://shopify.dev/docs/agents/catalog/global-catalog" target="_blank" rel="noopener">Shopify Catalog</a> and <a href="https://ucp.dev" target="_blank" rel="noopener">UCP</a> · not affiliated with Shopify or the stores shown</span></p>
@@ -62,7 +57,6 @@
       <section id="start" class="view">
         <h2 class="title">Check it before you buy</h2>
         <p class="sub">Paste a link from a post, a chat or an AI answer.</p>
-        <p class="proof-sm">No guesswork. Every finding shows its source.</p>
         <form id="linkForm" class="linkform" autocomplete="off">
           <label class="sr" for="link">Product link</label>
           <input id="link" name="link" type="url" inputmode="url" placeholder="https://store.com/products/…" required />

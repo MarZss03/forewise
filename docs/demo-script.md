@@ -1,3 +1,5 @@
+> **History:** written for an earlier version of Forewise (November 2026) and kept as a record. It may not match the current app; see the README.
+
 # 3-minute demo script
 
 Target about 2:50. The prototype is on screen the whole time. Spend the time on **why**, not on colours.

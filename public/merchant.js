@@ -112,7 +112,7 @@ function render(r) {
     ${gaps.length ? `<ul class="m-list gaps">${gaps.map((f) => `<li><span class="ic unknown" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 6.1a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1v.4"/><path d="M8 12v.1"/></svg></span><div><strong>${esc(label(f))}</strong><span>${esc(fixFor(f))}</span></div></li>`).join('')}</ul>` : ''}
     ${conflicts.length ? `<p class="m-sub">Where your own terms conflict</p><ul class="m-list conflict">${conflicts.map((f) => `<li><span class="ic watch" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3.6v5.2"/><path d="M8 11.9v.2"/></svg></span><div><strong>${esc(f.title)}</strong><span>${esc(CONFLICT[f.id])}</span></div></li>`).join('')}</ul>` : ''}
     ${clear.length ? `<p class="m-sub">Already clear to shoppers</p><ul class="m-list clear">${clear.map((f) => `<li><span class="ic ok" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.6 11.3 12.5 4.8"/></svg></span><div><strong>${esc(label(f))}</strong><span>${esc(cap(f.title.replace(/^[^:]+: /, '')))}</span></div></li>`).join('')}</ul>` : ''}
-    <p class="m-note">Checked against a typical shopper for this kind of product${r.category === 'furniture' ? ' (a third floor, no elevator)' : ''}, with three common must-haves: ${COMMON.join(', ').toLowerCase()}.</p>`;
+    <p class="m-note">Typical shopper${r.category === 'furniture' ? ', third floor, no elevator' : ''}. Must-haves: ${COMMON.join(', ').toLowerCase()}.</p>`;
 }
 
 // What real shoppers checked on this product: their habits, their own must-haves,
@@ -132,7 +132,7 @@ async function insights(url) {
   try { d = await (await fetch('/api/insights?' + new URLSearchParams({ url }))).json(); } catch { return box.remove(); }
   const since = new Date(d.since).toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
   if (!d.checks) {
-    box.innerHTML = `<h4 class="grp">What shoppers check</h4><p class="m-note">No shopper checks on this product yet. Each one is counted here: the checklist they used, never who they are.</p>`;
+    box.innerHTML = `<h4 class="grp">What shoppers check</h4><p class="m-note">No shopper checks on this product yet.</p>`;
     return;
   }
   const bars = (list, total) => list.map((x) => `<li><span class="lbl">${esc(cap(x.label))}</span><span class="mbar"><i style="width:${Math.max(6, Math.round((x.count / total) * 100))}%"></i></span><span class="n">${x.count}</span></li>`).join('');
@@ -143,5 +143,5 @@ async function insights(url) {
     ${d.unanswered.length ? `<p class="m-sub">Must-haves your page couldn’t answer</p><ul class="m-bars warn">${bars(d.unanswered, d.checks)}</ul>` : ''}
     ${d.asked.length ? `<p class="m-sub">Questions sent to your store assistant</p><ul class="m-bars">${bars(d.asked, d.checks)}</ul>` : ''}
     ${habits ? `<p class="m-sub">How they use it</p><ul class="m-habits">${habits}</ul>` : ''}
-    <p class="m-note">Counted anonymously from shopper checks on Forewise: the checklist, never who ran it.</p>`;
+    <p class="m-note">Counted anonymously.</p>`;
 }

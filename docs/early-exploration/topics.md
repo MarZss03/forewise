@@ -1,3 +1,5 @@
+> **History:** written for an earlier version of Forewise (November 2026) and kept as a record. It may not match the current app; see the README.
+
 # Topic pool: first-time renters / home buyers furnishing a place
 
 The test for every topic: **what is the buyer anxious about -> which Catalog/UCP capability removes that anxiety -> why do merchants also benefit**.

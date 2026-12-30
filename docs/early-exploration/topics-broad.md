@@ -1,3 +1,5 @@
+> **History:** written for an earlier version of Forewise (November 2026) and kept as a record. It may not match the current app; see the README.
+
 # Topic pool v2: built around the core problem (furnishing is only an example)
 
 ## The core problem, broken down from the original brief

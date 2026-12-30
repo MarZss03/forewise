@@ -1,3 +1,5 @@
+> **History:** written for an earlier version of Forewise (November 2026) and kept as a record. It may not match the current app; see the README.
+
 # Shopify Catalog + UCP: verified notes (2026-11-13)
 
 ## Which surface to use
