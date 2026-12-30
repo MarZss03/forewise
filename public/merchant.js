@@ -15,11 +15,11 @@ const STORES = [
   ["The Rug Market · washable rug", "https://therugmarket.ca/products/velvet-crescent-washable-rug"],
   ["Meyer Canada · cookware set", "https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set"],
   ["Eight Ounce Coffee · electric kettle", "https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v"],
-  ["CHANGE · knit sweater", "https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740"],
+  ["CHANGE · knit sweater", "https://www.changeapparel.ca/products/tentree-rambler-sweater"],
   ["Stanley 1913 · insulated tumbler", "https://ca.stanley1913.com/products/quencher-protour-flip-straw-tumbler-40-oz-1-18-l?variant=45613105545268"],
-  ["Gymshark · seamless leggings", "https://ca.checkout.gymshark.com/products/gymshark-vital-seamless-leggings-black-marl-aw24?variant=39656266957003"],
+  ["Gymshark · seamless leggings", "https://ca.checkout.gymshark.com/products/gymshark-everyday-seamless-leggings-black-aw23?variant=39654652018891"],
   ["Kylie Cosmetics · matte lip kit", "https://kyliecosmetics.com/products/matte-lip-kit?variant=43927622746354"],
-  ["Mattel Creations · holiday Barbie doll", "https://creations.mattel.com/products/barbie-holiday-sweater-doll-with-long-blonde-hair-jml09?variant=48819626475725"],
+  ["Mattel Creations · Lunar New Year Barbie doll", "https://creations.mattel.com/products/barbie-signature-lunar-new-year-doll-jpt87?variant=48868970037453"],
   ["SKIMS · fitted t-shirt", "https://skims.com/products/fits-everybody-t-shirt-cocoa"],
 ];
 

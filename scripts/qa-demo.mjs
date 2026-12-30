@@ -2,6 +2,7 @@
 // live Catalog, policies and checkout, plus a typical buyer checklist.
 // Prints what the buyer would see, in order, so a human can judge each line.
 // Usage: node scripts/qa-demo.mjs > docs/qa-runs/qa-demo.txt
+import { pathToFileURL } from 'node:url';
 import { check } from '../lib/forewise.mjs';
 
 export const DEMO = [
@@ -12,11 +13,11 @@ export const DEMO = [
   ['Floor lamp', 'https://www.bouclair.com/products/gold-floor-lamp-pleated-shade-9408986m'],
   ['Blackout curtain', 'https://www.bouclair.com/products/bryce-blackout-curtain-9406367m'],
   ['Washable rug', 'https://therugmarket.ca/products/velvet-crescent-washable-rug'],
-  ['Sweater', 'https://www.changeapparel.ca/products/tentree-rambler-sweater?variant=67672687935740'],
+  ['Sweater', 'https://www.changeapparel.ca/products/tentree-rambler-sweater'],
   ['Stanley tumbler', 'https://ca.stanley1913.com/products/quencher-protour-flip-straw-tumbler-40-oz-1-18-l?variant=45613105545268'],
-  ['Gymshark leggings', 'https://ca.checkout.gymshark.com/products/gymshark-vital-seamless-leggings-black-marl-aw24?variant=39656266957003'],
+  ['Gymshark leggings', 'https://ca.checkout.gymshark.com/products/gymshark-everyday-seamless-leggings-black-aw23?variant=39654652018891'],
   ['Kylie lip kit', 'https://kyliecosmetics.com/products/matte-lip-kit?variant=43927622746354'],
-  ['Barbie doll', 'https://creations.mattel.com/products/barbie-holiday-sweater-doll-with-long-blonde-hair-jml09?variant=48819626475725'],
+  ['Barbie doll', 'https://creations.mattel.com/products/barbie-signature-lunar-new-year-doll-jpt87?variant=48868970037453'],
   ['SKIMS tee', 'https://skims.com/products/fits-everybody-t-shirt-cocoa'],
   ['Cookware set', 'https://meyercanada.ca/products/11-piece-meyer-confederation-cookware-set'],
   ['Kettle', 'https://eightouncecoffee.ca/products/fellow-stagg-ekg-pro-electric-pour-over-kettle-120v'],
@@ -28,7 +29,9 @@ const home = {
   custom: ['Made in USA', 'Free returns', 'Comes with a warranty', 'Under 60 lbs', 'Can I return it after opening it?'],
 };
 
-for (const [name, url] of DEMO) {
+// Importing DEMO (scripts/health.mjs does) must not run the checks.
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) for (const [name, url] of DEMO) {
   try {
     const r = await check(url, home);
     console.log(`\n=== ${name}: ${r.product.title} · ${r.product.seller.name} · ${r.category}`);

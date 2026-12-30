@@ -1,5 +1,7 @@
 # Forewise
 
+[![Tests](https://github.com/MarZss03/forewise/actions/workflows/test.yml/badge.svg)](https://github.com/MarZss03/forewise/actions/workflows/test.yml) [![Demo health](https://github.com/MarZss03/forewise/actions/workflows/demo-health.yml/badge.svg)](https://github.com/MarZss03/forewise/actions/workflows/demo-health.yml)
+
 **Hindsight, before you buy.**
 
 **Live:** https://forewise.onrender.com (free plan: the first visit after a quiet spell can take up to a minute to wake).
@@ -47,13 +49,19 @@ Then open http://localhost:5180 and pick one of 15 live products under **Try a r
 npm test
 ```
 
-58 regression tests, covering the rules, the intent layer and cases from real listings that once produced a wrong answer.
+63 regression tests, covering the rules, the intent layer, links to a sold-out size or colour, and cases from real listings that once produced a wrong answer.
 
 ```bash
 node scripts/qa.mjs 5 "loveseat,bookshelf"
 ```
 
 Runs the rules over live Catalog results and prints every claim next to its source sentence.
+
+```bash
+node scripts/health.mjs
+```
+
+Runs all 15 demo products through the live site and flags any that sold out or left Catalog. GitHub Actions runs it every Monday, and runs the tests on every push.
 
 ## How it works
 

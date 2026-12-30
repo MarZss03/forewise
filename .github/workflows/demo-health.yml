@@ -1,0 +1,19 @@
+name: Demo health
+# Every Monday, run each "Try a real product" link through the live site.
+# A failed run means a product sold out or left Shopify Catalog; GitHub emails the repo owner.
+on:
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/health.mjs https://forewise.onrender.com

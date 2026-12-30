@@ -376,3 +376,52 @@ test('inferred: "Machine washable" from Shopify’s inferred spec alone is to de
   assert.ok(f.ask);
   assert.equal(g.status, 'ok');
 });
+
+// A link to a sold-out size or colour (seen live: a tentree sweater on CHANGE)
+// made Catalog answer not_found although the product was still on sale.
+import { resolve, withoutVariant, pickVariant } from '../lib/forewise.mjs';
+
+const PAGE = 'https://shop.test/products/sweater';
+const sweater = {
+  id: 'gid://shopify/Product/1',
+  title: 'Sweater',
+  variants: [
+    { id: 'gid://shopify/ProductVariant/10', url: `${PAGE}?variant=10`, availability: { available: false } },
+    { id: 'gid://shopify/ProductVariant/11', url: `${PAGE}?variant=11`, availability: { available: true } },
+  ],
+};
+const fakeCatalog = (known) => async ([id]) =>
+  known.includes(id) ? { products: [structuredClone(sweater)] } : { products: [], messages: [{ code: 'not_found' }] };
+
+test('variant links: strips only the variant, keeps the page', () => {
+  assert.equal(withoutVariant(`${PAGE}?variant=99&ref=a`), `${PAGE}?ref=a`);
+  assert.equal(withoutVariant(PAGE), null);
+  assert.equal(withoutVariant('not a url'), null);
+});
+
+test('variant links: a sold-out option falls back to the product and says so', async () => {
+  const r = await resolve(`${PAGE}?variant=99`, home, { lookupCatalog: fakeCatalog([PAGE]), findByLink: async () => null });
+  assert.equal(r.linkedOptionUnavailable, true);
+  assert.equal(r.variant.id, 'gid://shopify/ProductVariant/11'); // in stock, not the first listed
+  assert.equal(r.exactVariantId, r.variant.id); // never checks out the vanished id
+});
+
+test('variant links: an option Catalog still has is kept exactly, no fallback', async () => {
+  const r = await resolve(`${PAGE}?variant=10`, home, { lookupCatalog: fakeCatalog([`${PAGE}?variant=10`]) });
+  assert.equal(r.linkedOptionUnavailable, false);
+  assert.equal(r.exactVariantId, 'gid://shopify/ProductVariant/10');
+});
+
+test('variant links: a product Catalog does not have still fails honestly', async () => {
+  await assert.rejects(
+    resolve(`${PAGE}?variant=99`, home, { lookupCatalog: fakeCatalog([]), findByLink: async () => null }),
+    (e) => e.status === 404 && /sold out or no longer listed/.test(e.message),
+  );
+});
+
+test('variant links: a plain product link checks an option in stock', async () => {
+  const r = await resolve(PAGE, home, { lookupCatalog: fakeCatalog([PAGE]) });
+  assert.equal(r.variant.id, 'gid://shopify/ProductVariant/11');
+  assert.equal(r.linkedOptionUnavailable, false);
+  assert.equal(pickVariant(sweater, PAGE).id, 'gid://shopify/ProductVariant/10'); // the default without preferAvailable
+});
